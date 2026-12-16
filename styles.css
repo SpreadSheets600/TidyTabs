@@ -502,35 +502,6 @@ label.panel-row {
 	border-radius: 8px;
 }
 
-.sidebar-toggle {
-	margin-left: auto;
-}
-
-.layout.sidebar-collapsed .sidebar {
-	width: 68px;
-	padding-inline: 0.6rem;
-}
-
-.layout.sidebar-collapsed .sidebar-label {
-	display: none;
-}
-
-.layout.sidebar-collapsed .sidebar-brand {
-	flex-direction: column;
-	gap: 0.75rem;
-	padding: 0;
-}
-
-.layout.sidebar-collapsed .sidebar-toggle {
-	margin-left: 0;
-}
-
-.layout.sidebar-collapsed .nav a,
-.layout.sidebar-collapsed .sidebar-footer a {
-	justify-content: center;
-	padding-inline: 0;
-}
-
 .sidebar-brand small {
 	display: block;
 	color: var(--faint);
@@ -911,20 +882,6 @@ details td {
 
 	.sidebar-footer {
 		display: none;
-	}
-
-	/* The sidebar stacks on top here, so collapsing it makes no sense. */
-	.sidebar-toggle {
-		display: none;
-	}
-
-	.layout.sidebar-collapsed .sidebar {
-		width: auto;
-		padding-inline: 1rem;
-	}
-
-	.layout.sidebar-collapsed .sidebar-label {
-		display: revert;
 	}
 
 	.content {
