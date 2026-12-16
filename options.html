@@ -18,6 +18,62 @@
 					<section class="card">
 						<header class="card-header">
 							<h2 class="card-title">
+								<span>🧠</span>
+								Provider
+							</h2>
+						</header>
+						<section class="card-body">
+							<div class="setting-row">
+								<div class="setting-info">
+									<p class="setting-label">Where the model runs</p>
+									<p class="setting-description">OpenRouter (hosted) or a model on your own machine</p>
+								</div>
+								<select id="providerSelect" class="input" style="width: 100%; max-width: 300px">
+									<option value="openrouter">OpenRouter (hosted)</option>
+									<option value="local">Local server (Ollama / LM Studio)</option>
+								</select>
+							</div>
+						</section>
+					</section>
+
+					<section class="card" id="localCard">
+						<header class="card-header">
+							<h2 class="card-title">
+								<span>💻</span>
+								Local Model
+							</h2>
+						</header>
+						<section class="card-body">
+							<p class="text-sm">
+								Tabs never leave your computer. Works with any OpenAI-compatible server. Ollama is <code>http://localhost:11434</code>, LM Studio is <code>http://localhost:1234</code>.
+								For Ollama, start it with <code>OLLAMA_ORIGINS="chrome-extension://*"</code> so the extension is allowed to connect.
+							</p>
+							<div class="setting-row" style="margin-top: 1rem">
+								<div class="setting-info">
+									<p class="setting-label">Server URL</p>
+								</div>
+								<input type="text" id="localUrlInput" class="input" style="width: 100%; max-width: 300px" placeholder="http://localhost:11434/v1" autocomplete="off" />
+							</div>
+							<div class="setting-row">
+								<div class="setting-info">
+									<p class="setting-label">Model</p>
+									<p class="setting-description">Use "Load models" to pick one the server has</p>
+								</div>
+								<input type="text" id="localModelInput" list="localModelList" class="input" style="width: 100%; max-width: 300px" placeholder="e.g. qwen2.5:3b" autocomplete="off" />
+								<datalist id="localModelList"></datalist>
+							</div>
+							<div id="localStatus" class="alert alert-info hidden" role="status"></div>
+						</section>
+						<footer class="card-footer">
+							<button id="saveLocalBtn" class="btn btn-primary">Save</button>
+							<button id="loadModelsBtn" class="btn btn-secondary">Load models</button>
+							<button id="testLocalBtn" class="btn btn-secondary">Test</button>
+						</footer>
+					</section>
+
+					<section class="card" id="openrouterCard">
+						<header class="card-header">
+							<h2 class="card-title">
 								<span>🔑</span>
 								API Key
 							</h2>

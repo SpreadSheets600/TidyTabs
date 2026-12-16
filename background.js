@@ -1,6 +1,7 @@
 import { collectTabMetadata, getUniqueDomains, applyTabGroups, clearTabGroups, getCurrentWindowId } from "./lib/tabs.js";
-import { getSettings, saveSettings, addToHistory } from "./lib/storage.js";
+import { getSettings, saveSettings, addToHistory, isProviderConfigured } from "./lib/storage.js";
 import { buildPrompt, callOpenRouter } from "./lib/openrouter.js";
+import { callLocal, compactTabData } from "./lib/local.js";
 import { normalizeGroups } from "./lib/groups.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
@@ -59,10 +60,13 @@ async function handleOrganizeTabs(options = {}) {
 	const isPreview = mode === "preview";
 	const forceRefresh = options.forceRefresh || false;
 
-	if (!settings.apiKey) {
+	if (!isProviderConfigured(settings)) {
 		return {
 			success: false,
-			error: "API key not configured. Please add your OpenRouter API key in settings.",
+			error:
+				settings.provider === "local"
+					? "Local model not configured. Set the server URL and model name in settings."
+					: "API key not configured. Please add your OpenRouter API key in settings.",
 			needsApiKey: true,
 		};
 	}
@@ -94,20 +98,26 @@ async function handleOrganizeTabs(options = {}) {
 			console.log("Using cached organize result for deterministic preview");
 			response = cachedOrganizeResult;
 		} else {
+			const isLocal = settings.provider === "local";
 			const variables = {
-				TAB_DATA: tabs.map((t) => ({
-					id: t.id,
-					title: t.title,
-					url: t.url,
-					domain: t.domain,
-				})),
+				TAB_DATA: isLocal
+					? compactTabData(tabs)
+					: tabs.map((t) => ({
+							id: t.id,
+							title: t.title,
+							url: t.url,
+							domain: t.domain,
+						})),
 				TAB_COUNT: tabs.length,
 				DOMAINS: getUniqueDomains(tabs),
 				WINDOW_ID: await getCurrentWindowId(),
 			};
 
 			const prompt = buildPrompt(settings.promptTemplate, variables);
-			response = normalizeGroups(await callOpenRouter(settings.apiKey, prompt, settings.selectedModel), tabs);
+			const raw = isLocal
+				? await callLocal(settings.localBaseUrl, settings.localModel, prompt)
+				: await callOpenRouter(settings.apiKey, prompt, settings.selectedModel);
+			response = normalizeGroups(raw, tabs);
 
 			if (isPreview) {
 				cachedOrganizeResult = response;
@@ -222,7 +232,7 @@ async function handleGetStats() {
 	return {
 		allWindows: allTabs.length,
 		currentWindow: currentTabs.length,
-		hasApiKey: !!settings.apiKey,
+		hasApiKey: isProviderConfigured(settings),
 		scope: settings.scope,
 		mode: settings.mode,
 		autoOrganize: settings.autoOrganize,

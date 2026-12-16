@@ -22,6 +22,7 @@ AI-powered browser tab organization using OpenRouter to intelligently group your
 - Preview mode to review AI suggestions before applying
 - Fully customizable prompts with variable templates
 - AI-powered semantic grouping via OpenRouter (any model)
+- Fully local option: Ollama / LM Studio (any OpenAI-compatible server)
 - Dark mode UI with shadcn-inspired aesthetics
 - Right-click context menu for quick access
 - Auto-organize on scheduled intervals
@@ -79,6 +80,13 @@ AI-powered browser tab organization using OpenRouter to intelligently group your
 
 7. The TidyTabs extension should now be installed.
 
+### Choosing a provider
+
+Pick one in Settings > Provider:
+
+- **Local server** - tabs stay on your machine. Run Ollama (`OLLAMA_ORIGINS="chrome-extension://*" ollama serve`) or LM Studio, press "Load models", choose one (a 3B+ instruct model such as `qwen2.5:3b` works well) and press Test. Titles and URLs are shortened for local models because they have small context windows.
+- **OpenRouter** - hosted models, needs an API key.
+
 ### Configuration
 
 1. Click the TidyTabs extension icon in the browser toolbar.
@@ -93,6 +101,7 @@ AI-powered browser tab organization using OpenRouter to intelligently group your
 
 - [ ] Analytics dashboard for tab organization patterns
 - [x] Support for any AI model via OpenRouter
+- [x] Local model support (Ollama / LM Studio)
 - [ ] Export/import preset configurations
 - [ ] Tab search and filter within groups
 - [ ] Undo/redo group operations

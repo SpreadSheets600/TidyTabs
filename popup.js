@@ -1,4 +1,4 @@
-import { getSettings, saveSettings } from "./lib/storage.js";
+import { getSettings, saveSettings, isProviderConfigured } from "./lib/storage.js";
 import { getColorForGroup } from "./lib/colors.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
@@ -99,7 +99,7 @@ async function updateStats() {
 }
 
 function checkApiKey() {
-	const hasKey = !!currentSettings.apiKey;
+	const hasKey = isProviderConfigured(currentSettings);
 	elements.apiKeyWarning.classList.toggle("hidden", hasKey);
 	elements.organizeBtn.disabled = !hasKey;
 }
@@ -263,9 +263,9 @@ async function handleModeChange(mode) {
 async function handleAutoOrganizeToggle() {
 	const enabled = elements.autoOrganizeToggle.checked;
 
-	if (enabled && !currentSettings.apiKey) {
+	if (enabled && !isProviderConfigured(currentSettings)) {
 		elements.autoOrganizeToggle.checked = false;
-		showError("Add API key first in Settings");
+		showError("Set up a provider first in Settings");
 		return;
 	}
 
