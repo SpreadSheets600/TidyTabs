@@ -86,7 +86,7 @@ Pick one in Settings > Provider:
 
 - **Local server** (default, recommended) - tabs stay on your machine. Run Ollama (`OLLAMA_ORIGINS="chrome-extension://*" ollama serve`) or LM Studio, press "Load models", choose one (a 3B+ instruct model such as `qwen2.5:3b` works well) and press Test. Titles and URLs are shortened for local models because they have small context windows.
 - **OpenRouter** - hosted models, needs an API key. Existing installs with a saved key stay on OpenRouter.
-- **Built-in** - no server, no key, works offline. Groups by title words and site using TF-IDF clustering. Less smart than a model (it can't know Spotify and Lo-fi are both music), but instant.
+- **Built-in** - no server, no key, works offline. A small sentence-embedding model (MiniLM, ~23 MB, bundled with the extension) runs inside the browser and clusters tabs by meaning, so Spotify and a lo-fi YouTube mix land together. Groups are named from shared keywords or the site. If the model can't load, it falls back to keyword (TF-IDF) clustering. It groups and names but doesn't write natural-language labels like a chat model does.
 
 ### Configuration
 
@@ -103,7 +103,7 @@ Pick one in Settings > Provider:
 - [ ] Analytics dashboard for tab organization patterns
 - [x] Support for any AI model via OpenRouter
 - [x] Local model support (Ollama / LM Studio) and built-in offline grouping
-- [ ] Sentence-embedding grouping in the built-in provider
+- [x] Sentence-embedding grouping in the built-in provider
 - [ ] Export/import preset configurations
 - [ ] Tab search and filter within groups
 - [ ] Undo/redo group operations
@@ -125,6 +125,8 @@ For developers who want to contribute code:
    ```bash
    npm install
    ```
+
+   `npm run dev` and `npm run build` first run `npm run assets`, which copies the ONNX runtime and downloads the MiniLM model into `public/` (needs network once).
 
 3. Start development mode:
 

@@ -4,6 +4,7 @@ import { buildPrompt, callOpenRouter } from "./lib/openrouter.js";
 import { callLocal, compactTabData } from "./lib/local.js";
 import { normalizeGroups } from "./lib/groups.js";
 import { groupTabsBuiltin } from "./lib/builtin.js";
+import { embedTexts } from "./lib/embed.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
 
@@ -117,7 +118,10 @@ async function handleOrganizeTabs(options = {}) {
 
 			let raw;
 			if (isBuiltin) {
-				raw = await groupTabsBuiltin(tabs);
+				raw = await groupTabsBuiltin(tabs, { embed: embedTexts }).catch((error) => {
+					console.warn("Embedding model failed, using keyword grouping:", error);
+					return groupTabsBuiltin(tabs);
+				});
 			} else {
 				const prompt = buildPrompt(settings.promptTemplate, variables);
 				raw = isLocal
