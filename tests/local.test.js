@@ -17,9 +17,9 @@ describe("normalizeBaseUrl", () => {
 
 describe("compactTabData", () => {
 	it("trims titles and urls", () => {
-		const [t] = compactTabData([{ id: 1, title: "x".repeat(200), url: "https://github.com/a/b/c/d?q=1", domain: "github.com" }]);
+		const [t] = compactTabData([{ id: 1, title: "x".repeat(200), url: "https://github.com/a/b/pull/12/files?q=1", domain: "github.com" }]);
 		expect(t.title.length).toBe(80);
-		expect(t.url).toBe("github.com/a/b");
+		expect(t.url).toBe("github.com/a/b/pull/12");
 	});
 });
 
