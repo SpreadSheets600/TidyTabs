@@ -1,5 +1,5 @@
 import { describe, it, expect } from "@jest/globals";
-import { groupTabsBuiltin, siteName, tokenize } from "../lib/builtin.js";
+import { groupTabsBuiltin, siteName, stripCommonWords, tokenize } from "../lib/builtin.js";
 import { isProviderConfigured } from "../lib/storage.js";
 
 describe("builtin grouping", () => {
@@ -37,6 +37,30 @@ describe("builtin grouping", () => {
 		const { groups } = await groupTabsBuiltin(tabs, { embed });
 		expect(groups.flatMap((g) => g.tabIds).sort()).toEqual([1, 2, 3, 4, 5, 6, 7]);
 		expect(groups.find((g) => g.tabIds.includes(5)).tabIds).toEqual(expect.arrayContaining([4, 5, 6]));
+	});
+
+	it("splits one site into its projects and names groups after them", async () => {
+		const repo = (id, title, path) => t(id, `${title} · me`, `github.com/me/${path}`);
+		const gh = [
+			repo(1, "feat: faster autocomplete", "typeahead/pull/1"),
+			repo(2, "feat: dark settings window", "typeahead/pull/2"),
+			repo(3, "Pull requests", "typeahead/pulls"),
+			repo(4, "Lab 1 linked lists", "dsa-programs/blob/lab1"),
+			repo(5, "Lab 2 binary trees", "dsa-programs/blob/lab2"),
+			repo(6, "Issues", "dsa-programs/issues"),
+		];
+		const { groups } = await groupTabsBuiltin(gh);
+		const of = (id) => groups.find((g) => g.tabIds.includes(id));
+		expect(of(1)).toBe(of(3));
+		expect(of(4)).toBe(of(6));
+		expect(of(1)).not.toBe(of(4));
+		expect(of(1).label).toBe("Typeahead");
+	});
+
+	it("strips words that appear in most titles", () => {
+		const titles = ["a · me", "b · me", "c · me", "d · me", "e · me", "f"];
+		expect(stripCommonWords(titles)).toEqual(["a ·", "b ·", "c ·", "d ·", "e ·", "f"]);
+		expect(stripCommonWords(["me", "me"])).toEqual(["me", "me"]);
 	});
 
 	it("helpers", () => {
