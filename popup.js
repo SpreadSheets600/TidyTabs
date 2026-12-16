@@ -1,12 +1,15 @@
 import { getSettings, saveSettings, isProviderConfigured } from "./lib/storage.js";
 import { getColorForGroup } from "./lib/colors.js";
+import { renderIcons } from "./lib/icons.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
 
 const elements = {
 	// Stats
 	tabCount: document.getElementById("tabCount"),
-	scopeDisplay: document.getElementById("scopeDisplay"),
+	allTabCount: document.getElementById("allTabCount"),
+	groupCount: document.getElementById("groupCount"),
+	providerBadge: document.getElementById("providerBadge"),
 
 	// Warning
 	apiKeyWarning: document.getElementById("apiKeyWarning"),
@@ -48,9 +51,11 @@ let currentSettings = {};
 let previewGroups = null;
 
 async function init() {
+	renderIcons();
 	currentSettings = await getSettings();
 
 	updateControls();
+	updateProviderBadge();
 	updateAutoOrganizeUI();
 
 	await updateStats();
@@ -62,8 +67,7 @@ async function init() {
 }
 
 function styleToggleButton(button, active) {
-	button.classList.toggle("btn-primary", active);
-	button.classList.toggle("btn-outline", !active);
+	button.setAttribute("aria-pressed", String(active));
 }
 
 function updateControls() {
@@ -79,7 +83,18 @@ function updateControls() {
 	styleToggleButton(elements.modePreview, modePreviewActive);
 	styleToggleButton(elements.modeInstant, modeInstantActive);
 
-	elements.scopeDisplay.textContent = currentSettings.scope === "current" ? "current window" : "all windows";
+}
+
+const PROVIDERS = {
+	builtin: { icon: "shield-check", label: "Built-in" },
+	local: { icon: "hard-drive", label: "Local" },
+	openrouter: { icon: "cloud", label: "OpenRouter" },
+};
+
+function updateProviderBadge() {
+	const { icon, label } = PROVIDERS[currentSettings.provider] || PROVIDERS.builtin;
+	elements.providerBadge.innerHTML = `<i data-lucide="${icon}"></i><span>${label}</span>`;
+	renderIcons(elements.providerBadge);
 }
 
 function updateAutoOrganizeUI() {
@@ -91,8 +106,11 @@ function updateAutoOrganizeUI() {
 async function updateStats() {
 	try {
 		const response = await browserAPI.runtime.sendMessage({ action: "getStats" });
-		const count = currentSettings.scope === "current" ? response.currentWindow : response.allWindows;
-		elements.tabCount.innerHTML = `<span class="font-semibold text-base-content">${count}</span> tabs`;
+		elements.tabCount.textContent = response.currentWindow;
+		elements.allTabCount.textContent = response.allWindows;
+		// Firefox before 137 has no tabGroups API.
+		const groups = browserAPI.tabGroups ? await browserAPI.tabGroups.query({}) : [];
+		elements.groupCount.textContent = groups.length;
 	} catch (error) {
 		console.error("Failed to get stats:", error);
 	}
@@ -104,7 +122,7 @@ function checkApiKey() {
 	elements.organizeBtn.disabled = !hasKey;
 }
 
-function showLoading(show = true, text = "Analyzing tabs...") {
+function showLoading(show = true, text = "Grouping tabs…") {
 	const textEl = elements.loadingOverlay.querySelector("span");
 	if (textEl) textEl.textContent = text;
 	elements.loadingOverlay.classList.toggle("hidden", !show);
@@ -136,14 +154,10 @@ function renderPreview(groups) {
 
 	groups.forEach((group) => {
 		const color = getColorForGroup(group.label);
-		const item = document.createElement("div");
-		item.className = "flex items-center gap-3 rounded-lg border border-base-300 px-3 py-2 bg-base-100 hover:bg-base-200 cursor-default";
+		const item = document.createElement("li");
 		item.innerHTML = `
-		  <div class="h-3 w-3 rounded-full" style="background-color: ${color}"></div>
-		  <div>
-		    <p class="text-sm font-semibold">${escapeHtml(group.label)}</p>
-		    <p class="text-xs text-base-content/70">${group.tabIds.length} tabs</p>
-		  </div>
+		  <span class="group-chip" style="--chip: var(--group-${color})">${escapeHtml(group.label)}</span>
+		  <span class="group-count">${group.tabIds.length} tabs</span>
 		`;
 
 		if (group.tabs) {

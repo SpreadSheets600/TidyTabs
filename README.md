@@ -1,141 +1,94 @@
-# TidyTabs
-
-AI-powered browser tab organization using OpenRouter to intelligently group your tabs by topic, domain, and context. Supports any model available on OpenRouter.
-
 <p align="center">
-<img src="https://img.shields.io/badge/version-1.0.0-blue" alt="Download from GitHub" height="47" />
-<img src="https://img.shields.io/badge/platform-chrome-brightgreen" alt="Download from GitHub" height="47" />
-<img src="https://img.shields.io/badge/platform-firefox-brightgreen" alt="Download from GitHub" height="47" />
-<img src="https://img.shields.io/badge/manifest-v3-orange" alt="Download from GitHub" height="47" />
+  <img src="icons/logo.svg" alt="TidyTabs" width="88" height="88" />
 </p>
 
----
+<h1 align="center">TidyTabs</h1>
 
 <p align="center">
-    <a href="https://github.com/SpreadSheets600/TidyTabs/releases"><img src="https://img.shields.io/badge/GitHub-blue?style=for-the-badge&logo=github&logoColor=white&labelColor=grey&color=blue" alt="Download from GitHub" height="47" /></a>
-    <a href="https://chromewebstore.google.com/detail/tidytabs/cpmlaapifmhgklniidiijogjgnnhcbmn?authuser=3&pageId=none"><img src="https://github.com/user-attachments/assets/20a6e44b-fd46-4e6c-8ea6-aad436035753" alt="Download from Chrome Web Store" height="47" /></a>
+  Sort a messy tab strip into named tab groups in one click.<br />
+  Runs a model inside your browser, on your own machine, or through OpenRouter.
 </p>
 
-## Key Features
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/tidytabs/cpmlaapifmhgklniidiijogjgnnhcbmn">Chrome Web Store</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/SpreadSheets600/TidyTabs/releases">Releases</a>
+</p>
 
-- Privacy-focused: all data stays local, API key stored client-side
-- Preview mode to review AI suggestions before applying
-- Fully customizable prompts with variable templates
-- AI-powered semantic grouping via OpenRouter (any model)
-- Fully local option: Ollama / LM Studio (any OpenAI-compatible server), or a built-in grouper that needs no setup
-- Dark mode UI with shadcn-inspired aesthetics
-- Right-click context menu for quick access
-- Auto-organize on scheduled intervals
+<p align="center">
+  <img src=".github/preview.gif" alt="TidyTabs grouping tabs" width="720" />
+</p>
 
-## Usage
+## What it does
 
-![preview](.github/preview.gif)
+- Groups the tabs in this window, or every window, by what you are working on.
+- Shows the suggested groups first, so you can apply them or try again.
+- Runs on a schedule if you want it to, and from the right-click menu.
+- Leaves pinned tabs and existing groups alone when you ask it to.
+- Lets you edit the prompt and save variations of it.
 
-<h3>
-<details>
-<summary>Screenshots</summary>
+## Choose where the model runs
 
-1. Popup
+Pick a provider in **Settings → Provider**.
 
-![image-1](.github/screenshots/image-1.png)
+| Provider | Setup | Your tabs go to |
+| --- | --- | --- |
+| **Built-in** | None. Works offline. | Nowhere. A small embedding model (MiniLM, about 23 MB) ships with the extension and runs in the browser. |
+| **Local server** | Run [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai), press **Load models**, pick one. | Your own machine. |
+| **OpenRouter** | Paste a key from [openrouter.ai/keys](https://openrouter.ai/keys). | OpenRouter and the model you choose. |
 
-2. Option Configuration
+For Ollama, start the server with `OLLAMA_ORIGINS="chrome-extension://*" ollama serve` so the extension may connect. A 3B+ instruct model such as `qwen2.5:3b` works well.
 
-![image-1](.github/screenshots/image-2.png)
+Built-in groups tabs by meaning and names each group from shared keywords or the site. It does not write labels the way a chat model does. If the model can't load, it falls back to keyword clustering.
 
-</details>
-</h3>
+## Install
 
-## Technologies Used
+From the [Chrome Web Store](https://chromewebstore.google.com/detail/tidytabs/cpmlaapifmhgklniidiijogjgnnhcbmn), or by hand:
 
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css&logoColor=white)
-![OpenRouter](https://img.shields.io/badge/OpenRouter-6366f1?style=for-the-badge&logo=openai&logoColor=white)
-![Chrome Extensions](https://img.shields.io/badge/Chrome%20Extensions-4285F4?style=for-the-badge&logo=google-chrome&logoColor=white)
+1. Download the zip for your browser from [Releases](https://github.com/SpreadSheets600/TidyTabs/releases) and unzip it.
+2. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the unzipped folder.
 
-## Installation
+Firefox: load the Firefox zip from `about:debugging` → **This Firefox** → **Load Temporary Add-on**.
 
-### Prerequisites
+## Shortcuts
 
-- Any Chromium-based browser (Chrome, Edge, etc.)
-- OpenRouter API key from [OpenRouter](https://openrouter.ai/keys)
+| Key | In the popup |
+| --- | --- |
+| `Ctrl+Shift+G` | Open TidyTabs |
+| `Enter` | Organize, or apply the preview |
+| `Esc` | Close the preview, then the popup |
+| `S` | Open settings |
+| `C` | Clear groups |
+| `A` | Toggle auto-organize |
 
-### Download and Install
+## Screenshots
 
-1. Go to the [Releases](https://github.com/SpreadSheets600/TidyTabs/releases) page of this repository.
+<p>
+  <img src=".github/screenshots/image-1.png" alt="Popup" width="300" />
+  <img src=".github/screenshots/image-2.png" alt="Settings" width="520" />
+</p>
 
-2. Download the latest `.zip` file for your browser (e.g., `tidytabs-chromium-v1.0.0.zip`).
+## Develop
 
-3. Unzip the downloaded file.
+```bash
+git clone https://github.com/SpreadSheets600/TidyTabs.git
+cd TidyTabs
+npm install
+npm run dev      # launches a browser with the extension loaded
+npm test
+npm run build    # zips for Chromium and Firefox
+```
 
-4. Open your browser and navigate to the extensions page:
-   - Chrome: `chrome://extensions/`
-   - Edge: `edge://extensions/`
-   - Or any other chromium browser extensions page
+`dev` and `build` first run `npm run assets`, which copies the ONNX runtime and downloads the MiniLM model into `public/`. That needs the network once.
 
-5. Enable "Developer mode" (toggle in the top-right corner).
-
-6. Click "Load unpacked" and select the unzipped folder.
-
-7. The TidyTabs extension should now be installed.
-
-### Choosing a provider
-
-Pick one in Settings > Provider:
-
-- **Local server** (default, recommended) - tabs stay on your machine. Run Ollama (`OLLAMA_ORIGINS="chrome-extension://*" ollama serve`) or LM Studio, press "Load models", choose one (a 3B+ instruct model such as `qwen2.5:3b` works well) and press Test. Titles and URLs are shortened for local models because they have small context windows.
-- **OpenRouter** - hosted models, needs an API key. Existing installs with a saved key stay on OpenRouter.
-- **Built-in** - no server, no key, works offline. A small sentence-embedding model (MiniLM, ~23 MB, bundled with the extension) runs inside the browser and clusters tabs by meaning, so Spotify and a lo-fi YouTube mix land together. Groups are named from shared keywords or the site. If the model can't load, it falls back to keyword (TF-IDF) clustering. It groups and names but doesn't write natural-language labels like a chat model does.
-
-### Configuration
-
-1. Click the TidyTabs extension icon in the browser toolbar.
-
-2. Click the settings icon (gear) to open options.
-
-3. Enter your OpenRouter API key and model name.
-
-4. Click "Save Key" and "Test Key" to verify the connection.
+The UI uses [Pico CSS](https://picocss.com) and [Lucide](https://lucide.dev) icons. The logo source is `icons/logo.svg`.
 
 ## Roadmap
 
-- [ ] Analytics dashboard for tab organization patterns
-- [x] Support for any AI model via OpenRouter
-- [x] Local model support (Ollama / LM Studio) and built-in offline grouping
-- [x] Sentence-embedding grouping in the built-in provider
-- [ ] Export/import preset configurations
-- [ ] Tab search and filter within groups
-- [ ] Undo/redo group operations
-- [x] Firefox extension port
-
-## Contributing
-
-For developers who want to contribute code:
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/SpreadSheets600/TidyTabs.git
-   cd TidyTabs
-   ```
-
-2. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-   `npm run dev` and `npm run build` first run `npm run assets`, which copies the ONNX runtime and downloads the MiniLM model into `public/` (needs network once).
-
-3. Start development mode:
-
-   ```bash
-   npm run dev
-   ```
-
-4. Build for production:
-
-   ```bash
-   npm run build
-   ```
+- [x] Any OpenRouter model
+- [x] Local servers (Ollama, LM Studio) and in-browser grouping
+- [x] Firefox
+- [ ] Undo the last grouping
+- [ ] Export and import saved prompts
+- [ ] Search tabs within groups

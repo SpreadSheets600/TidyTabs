@@ -1,12 +1,14 @@
 import { getSettings, saveSettings, saveApiKey, isProviderConfigured, DEFAULT_LOCAL_URL, getPresets, savePreset, deletePreset, getHistory, clearHistory, DEFAULT_PROMPT_TEMPLATE } from "./lib/storage.js";
 import { testApiKey, getDefaultModel } from "./lib/openrouter.js";
 import { callLocal, listLocalModels, normalizeBaseUrl } from "./lib/local.js";
+import { renderIcons } from "./lib/icons.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
 
 const elements = {
-	providerSelect: document.getElementById("providerSelect"),
+	providerRadios: document.querySelectorAll('input[name="provider"]'),
 	localCard: document.getElementById("localCard"),
+	builtinCard: document.getElementById("builtinCard"),
 	openrouterCard: document.getElementById("openrouterCard"),
 	localUrlInput: document.getElementById("localUrlInput"),
 	localModelInput: document.getElementById("localModelInput"),
@@ -53,6 +55,8 @@ const elements = {
 };
 
 async function init() {
+	renderIcons();
+	document.getElementById("version").textContent = `Version ${browserAPI.runtime.getManifest().version}`;
 	const settings = await getSettings();
 
 	if (settings.apiKey) {
@@ -61,7 +65,7 @@ async function init() {
 
 	elements.modelInput.value = settings.selectedModel || getDefaultModel();
 
-	elements.providerSelect.value = settings.provider;
+	for (const radio of elements.providerRadios) radio.checked = radio.value === settings.provider;
 	elements.localUrlInput.value = settings.localBaseUrl || DEFAULT_LOCAL_URL;
 	elements.localModelInput.value = settings.localModel || "";
 	updateProviderVisibility();
@@ -82,22 +86,32 @@ async function init() {
 	await renderPresets();
 	await renderHistory();
 	attachEventListeners();
+	trackActiveSection();
+}
+
+function selectedProvider() {
+	return document.querySelector('input[name="provider"]:checked')?.value;
 }
 
 function updateProviderVisibility() {
-	const provider = elements.providerSelect.value;
+	const provider = selectedProvider();
 	elements.localCard.classList.toggle("hidden", provider !== "local");
 	elements.openrouterCard.classList.toggle("hidden", provider !== "openrouter");
+	elements.builtinCard.classList.toggle("hidden", provider !== "builtin");
+}
+
+function setStatus(element, message, type) {
+	element.textContent = message;
+	element.className = `notice status notice-${type === "info" ? "warning" : type}`;
 }
 
 function showLocalStatus(message, type = "info") {
-	elements.localStatus.textContent = message;
-	elements.localStatus.className = `uk-alert${type === "error" ? " uk-alert-destructive" : ""} uk-margin-small-top`;
+	setStatus(elements.localStatus, message, type);
 }
 
 async function handleProviderChange() {
 	updateProviderVisibility();
-	await saveSettings({ provider: elements.providerSelect.value });
+	await saveSettings({ provider: selectedProvider() });
 }
 
 async function handleSaveLocal() {
@@ -148,20 +162,12 @@ async function handleTestLocal() {
 
 function updateAutoOrganizeIntervalVisibility() {
 	const isEnabled = elements.autoOrganize.checked;
-	elements.autoOrganizeIntervalRow.style.opacity = isEnabled ? "1" : "0.5";
+	elements.autoOrganizeIntervalRow.classList.toggle("is-disabled", !isEnabled);
 	elements.autoOrganizeInterval.disabled = !isEnabled;
 }
 
 function showApiKeyStatus(message, type = "info") {
-	elements.apiKeyStatus.textContent = message;
-	let alertClass = "uk-alert";
-
-	if (type === "error") {
-		alertClass = "uk-alert uk-alert-destructive";
-	}
-
-	elements.apiKeyStatus.className = `${alertClass} uk-margin-small-top`;
-	elements.apiKeyStatus.classList.remove("hidden");
+	setStatus(elements.apiKeyStatus, message, type);
 
 	if (type === "success") {
 		setTimeout(() => {
@@ -203,9 +209,9 @@ async function handleTestApiKey() {
 	const isValid = await testApiKey(key, model);
 
 	if (isValid) {
-		showApiKeyStatus("✓ API key is valid!", "success");
+		showApiKeyStatus("API key works", "success");
 	} else {
-		showApiKeyStatus("✗ API key is invalid or model not available", "error");
+		showApiKeyStatus("Key was rejected or the model is unavailable. Check both and try again.", "error");
 	}
 }
 
@@ -213,10 +219,8 @@ function toggleApiKeyVisibility() {
 	const isPassword = elements.apiKeyInput.type === "password";
 
 	elements.apiKeyInput.type = isPassword ? "text" : "password";
-	elements.toggleApiKeyBtn.innerHTML =
-		isPassword ?
-			`<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>`
-		:	`<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+	elements.toggleApiKeyBtn.innerHTML = `<i data-lucide="${isPassword ? "eye-off" : "eye"}"></i>`;
+	renderIcons(elements.toggleApiKeyBtn);
 }
 
 async function handleSettingsChange() {
@@ -280,9 +284,11 @@ async function handleSavePrompt() {
 
 	await saveSettings({ promptTemplate: prompt });
 
-	elements.savePromptBtn.textContent = "✓ Saved!";
+	const label = elements.savePromptBtn.innerHTML;
+	elements.savePromptBtn.innerHTML = `<i data-lucide="check"></i> Saved`;
+	renderIcons(elements.savePromptBtn);
 	setTimeout(() => {
-		elements.savePromptBtn.textContent = "Save Prompt";
+		elements.savePromptBtn.innerHTML = label;
 	}, 2000);
 }
 
@@ -336,23 +342,25 @@ async function renderPresets() {
 	const presets = await getPresets();
 
 	if (presets.length === 0) {
-		elements.presetsList.innerHTML = '<div class="uk-text-muted uk-text-small">No presets saved yet</div>';
+		elements.presetsList.innerHTML = '<li class="empty">Save the prompt above under a name to switch back to it later.</li>';
 		return;
 	}
 
 	elements.presetsList.innerHTML = presets
 		.map(
 			(preset) => `
-    <div class="uk-flex uk-flex-between uk-flex-middle uk-padding-small uk-margin-small-bottom" style="border: 1px solid var(--uk-border-color, #e5e7eb); border-radius: 4px;" data-name="${escapeHtml(preset.name)}">
-      <span class="uk-text-bold uk-text-small">${escapeHtml(preset.name)}</span>
-      <div class="uk-flex" style="gap: 0.25rem;">
-        <button class="uk-btn uk-btn-ghost uk-btn-xs load-preset">Load</button>
-        <button class="uk-btn uk-btn-ghost uk-btn-xs uk-text-destructive delete-preset">Delete</button>
+    <li data-name="${escapeHtml(preset.name)}">
+      <i data-lucide="bookmark"></i>
+      <div><strong>${escapeHtml(preset.name)}</strong></div>
+      <div class="item-actions">
+        <button class="ghost load-preset"><i data-lucide="rotate-ccw"></i> Load</button>
+        <button class="icon-btn delete-preset" aria-label="Delete ${escapeHtml(preset.name)}"><i data-lucide="trash"></i></button>
       </div>
-    </div>
+    </li>
   `,
 		)
 		.join("");
+	renderIcons(elements.presetsList);
 
 	elements.presetsList.querySelectorAll(".load-preset").forEach((btn) => {
 		btn.addEventListener("click", (e) => {
@@ -373,7 +381,7 @@ async function renderHistory() {
 	const history = await getHistory(20);
 
 	if (history.length === 0) {
-		elements.historyList.innerHTML = '<div class="uk-text-muted uk-text-small">No history yet</div>';
+		elements.historyList.innerHTML = '<li class="empty">Each time tabs are organized, it shows up here.</li>';
 		return;
 	}
 
@@ -386,15 +394,17 @@ async function renderHistory() {
 			const autoLabel = entry.auto ? " (auto)" : "";
 
 			return `
-      <div class="uk-flex uk-flex-between uk-flex-middle uk-padding-small uk-margin-small-bottom" style="border-radius: 4px;">
+      <li>
+        <i data-lucide="${entry.auto ? "timer" : "wand-sparkles"}"></i>
         <div>
-          <span class="uk-text-bold uk-text-small">${dateStr}${autoLabel}</span>
-          <span class="uk-text-muted uk-text-small uk-display-block">${groupCount} groups, ${tabCount} tabs</span>
+          <strong>${dateStr}${autoLabel}</strong>
+          <small>${groupCount} groups, ${tabCount} tabs</small>
         </div>
-      </div>
+      </li>
     `;
 		})
 		.join("");
+	renderIcons(elements.historyList);
 }
 
 async function handleClearHistory() {
@@ -412,8 +422,24 @@ function escapeHtml(text) {
 	return div.innerHTML;
 }
 
+// Highlights the sidebar link of the section currently in view.
+function trackActiveSection() {
+	const links = new Map([...document.querySelectorAll(".nav a")].map((a) => [a.getAttribute("href").slice(1), a]));
+	const observer = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				if (!entry.isIntersecting) continue;
+				for (const a of links.values()) a.classList.remove("active");
+				links.get(entry.target.id)?.classList.add("active");
+			}
+		},
+		{ rootMargin: "0px 0px -70% 0px" },
+	);
+	for (const id of links.keys()) observer.observe(document.getElementById(id));
+}
+
 function attachEventListeners() {
-	elements.providerSelect.addEventListener("change", handleProviderChange);
+	for (const radio of elements.providerRadios) radio.addEventListener("change", handleProviderChange);
 	elements.saveLocalBtn.addEventListener("click", handleSaveLocal);
 	elements.loadModelsBtn.addEventListener("click", handleLoadModels);
 	elements.testLocalBtn.addEventListener("click", handleTestLocal);
