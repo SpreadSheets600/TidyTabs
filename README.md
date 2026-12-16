@@ -22,7 +22,7 @@ AI-powered browser tab organization using OpenRouter to intelligently group your
 - Preview mode to review AI suggestions before applying
 - Fully customizable prompts with variable templates
 - AI-powered semantic grouping via OpenRouter (any model)
-- Fully local option: Ollama / LM Studio (any OpenAI-compatible server)
+- Fully local option: Ollama / LM Studio (any OpenAI-compatible server), or a built-in grouper that needs no setup
 - Dark mode UI with shadcn-inspired aesthetics
 - Right-click context menu for quick access
 - Auto-organize on scheduled intervals
@@ -86,6 +86,7 @@ Pick one in Settings > Provider:
 
 - **Local server** - tabs stay on your machine. Run Ollama (`OLLAMA_ORIGINS="chrome-extension://*" ollama serve`) or LM Studio, press "Load models", choose one (a 3B+ instruct model such as `qwen2.5:3b` works well) and press Test. Titles and URLs are shortened for local models because they have small context windows.
 - **OpenRouter** - hosted models, needs an API key.
+- **Built-in** - no server, no key, works offline. Groups by title words and site using TF-IDF clustering. Less smart than a model (it can't know Spotify and Lo-fi are both music), but instant.
 
 ### Configuration
 
@@ -101,7 +102,8 @@ Pick one in Settings > Provider:
 
 - [ ] Analytics dashboard for tab organization patterns
 - [x] Support for any AI model via OpenRouter
-- [x] Local model support (Ollama / LM Studio)
+- [x] Local model support (Ollama / LM Studio) and built-in offline grouping
+- [ ] Sentence-embedding grouping in the built-in provider
 - [ ] Export/import preset configurations
 - [ ] Tab search and filter within groups
 - [ ] Undo/redo group operations

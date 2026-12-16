@@ -3,6 +3,7 @@ import { getSettings, saveSettings, addToHistory, isProviderConfigured } from ".
 import { buildPrompt, callOpenRouter } from "./lib/openrouter.js";
 import { callLocal, compactTabData } from "./lib/local.js";
 import { normalizeGroups } from "./lib/groups.js";
+import { groupTabsBuiltin } from "./lib/builtin.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
 
@@ -99,6 +100,7 @@ async function handleOrganizeTabs(options = {}) {
 			response = cachedOrganizeResult;
 		} else {
 			const isLocal = settings.provider === "local";
+			const isBuiltin = settings.provider === "builtin";
 			const variables = {
 				TAB_DATA: isLocal
 					? compactTabData(tabs)
@@ -113,10 +115,15 @@ async function handleOrganizeTabs(options = {}) {
 				WINDOW_ID: await getCurrentWindowId(),
 			};
 
-			const prompt = buildPrompt(settings.promptTemplate, variables);
-			const raw = isLocal
-				? await callLocal(settings.localBaseUrl, settings.localModel, prompt)
-				: await callOpenRouter(settings.apiKey, prompt, settings.selectedModel);
+			let raw;
+			if (isBuiltin) {
+				raw = await groupTabsBuiltin(tabs);
+			} else {
+				const prompt = buildPrompt(settings.promptTemplate, variables);
+				raw = isLocal
+					? await callLocal(settings.localBaseUrl, settings.localModel, prompt)
+					: await callOpenRouter(settings.apiKey, prompt, settings.selectedModel);
+			}
 			response = normalizeGroups(raw, tabs);
 
 			if (isPreview) {
