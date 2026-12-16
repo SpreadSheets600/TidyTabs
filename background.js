@@ -1,6 +1,7 @@
 import { collectTabMetadata, getUniqueDomains, applyTabGroups, clearTabGroups, getCurrentWindowId } from "./lib/tabs.js";
 import { getSettings, saveSettings, addToHistory } from "./lib/storage.js";
 import { buildPrompt, callOpenRouter } from "./lib/openrouter.js";
+import { normalizeGroups } from "./lib/groups.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
 
@@ -106,7 +107,7 @@ async function handleOrganizeTabs(options = {}) {
 			};
 
 			const prompt = buildPrompt(settings.promptTemplate, variables);
-			response = await callOpenRouter(settings.apiKey, prompt, settings.selectedModel);
+			response = normalizeGroups(await callOpenRouter(settings.apiKey, prompt, settings.selectedModel), tabs);
 
 			if (isPreview) {
 				cachedOrganizeResult = response;
