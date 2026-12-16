@@ -7,7 +7,9 @@ const browserAPI = globalThis.browser || globalThis.chrome;
 const elements = {
 	// Stats
 	tabCount: document.getElementById("tabCount"),
-	scopeDisplay: document.getElementById("scopeDisplay"),
+	allTabCount: document.getElementById("allTabCount"),
+	groupCount: document.getElementById("groupCount"),
+	providerBadge: document.getElementById("providerBadge"),
 
 	// Warning
 	apiKeyWarning: document.getElementById("apiKeyWarning"),
@@ -53,6 +55,7 @@ async function init() {
 	currentSettings = await getSettings();
 
 	updateControls();
+	updateProviderBadge();
 	updateAutoOrganizeUI();
 
 	await updateStats();
@@ -64,8 +67,6 @@ async function init() {
 }
 
 function styleToggleButton(button, active) {
-	button.classList.toggle("outline", !active);
-	button.classList.toggle("secondary", !active);
 	button.setAttribute("aria-pressed", String(active));
 }
 
@@ -82,7 +83,18 @@ function updateControls() {
 	styleToggleButton(elements.modePreview, modePreviewActive);
 	styleToggleButton(elements.modeInstant, modeInstantActive);
 
-	elements.scopeDisplay.textContent = currentSettings.scope === "current" ? "this window" : "all windows";
+}
+
+const PROVIDERS = {
+	builtin: { icon: "shield-check", label: "Built-in" },
+	local: { icon: "hard-drive", label: "Local" },
+	openrouter: { icon: "cloud", label: "OpenRouter" },
+};
+
+function updateProviderBadge() {
+	const { icon, label } = PROVIDERS[currentSettings.provider] || PROVIDERS.builtin;
+	elements.providerBadge.innerHTML = `<i data-lucide="${icon}"></i><span>${label}</span>`;
+	renderIcons(elements.providerBadge);
 }
 
 function updateAutoOrganizeUI() {
@@ -94,8 +106,11 @@ function updateAutoOrganizeUI() {
 async function updateStats() {
 	try {
 		const response = await browserAPI.runtime.sendMessage({ action: "getStats" });
-		const count = currentSettings.scope === "current" ? response.currentWindow : response.allWindows;
-		elements.tabCount.textContent = count;
+		elements.tabCount.textContent = response.currentWindow;
+		elements.allTabCount.textContent = response.allWindows;
+		// Firefox before 137 has no tabGroups API.
+		const groups = browserAPI.tabGroups ? await browserAPI.tabGroups.query({}) : [];
+		elements.groupCount.textContent = groups.length;
 	} catch (error) {
 		console.error("Failed to get stats:", error);
 	}

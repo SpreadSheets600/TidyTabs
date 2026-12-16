@@ -6,8 +6,9 @@ import { renderIcons } from "./lib/icons.js";
 const browserAPI = globalThis.browser || globalThis.chrome;
 
 const elements = {
-	providerSelect: document.getElementById("providerSelect"),
+	providerRadios: document.querySelectorAll('input[name="provider"]'),
 	localCard: document.getElementById("localCard"),
+	builtinCard: document.getElementById("builtinCard"),
 	openrouterCard: document.getElementById("openrouterCard"),
 	localUrlInput: document.getElementById("localUrlInput"),
 	localModelInput: document.getElementById("localModelInput"),
@@ -55,7 +56,7 @@ const elements = {
 
 async function init() {
 	renderIcons();
-	document.getElementById("version").textContent = `v${browserAPI.runtime.getManifest().version}`;
+	document.getElementById("version").textContent = `Version ${browserAPI.runtime.getManifest().version}`;
 	const settings = await getSettings();
 
 	if (settings.apiKey) {
@@ -64,7 +65,7 @@ async function init() {
 
 	elements.modelInput.value = settings.selectedModel || getDefaultModel();
 
-	elements.providerSelect.value = settings.provider;
+	for (const radio of elements.providerRadios) radio.checked = radio.value === settings.provider;
 	elements.localUrlInput.value = settings.localBaseUrl || DEFAULT_LOCAL_URL;
 	elements.localModelInput.value = settings.localModel || "";
 	updateProviderVisibility();
@@ -85,12 +86,18 @@ async function init() {
 	await renderPresets();
 	await renderHistory();
 	attachEventListeners();
+	trackActiveSection();
+}
+
+function selectedProvider() {
+	return document.querySelector('input[name="provider"]:checked')?.value;
 }
 
 function updateProviderVisibility() {
-	const provider = elements.providerSelect.value;
+	const provider = selectedProvider();
 	elements.localCard.classList.toggle("hidden", provider !== "local");
 	elements.openrouterCard.classList.toggle("hidden", provider !== "openrouter");
+	elements.builtinCard.classList.toggle("hidden", provider !== "builtin");
 }
 
 function setStatus(element, message, type) {
@@ -104,7 +111,7 @@ function showLocalStatus(message, type = "info") {
 
 async function handleProviderChange() {
 	updateProviderVisibility();
-	await saveSettings({ provider: elements.providerSelect.value });
+	await saveSettings({ provider: selectedProvider() });
 }
 
 async function handleSaveLocal() {
@@ -343,9 +350,10 @@ async function renderPresets() {
 		.map(
 			(preset) => `
     <li data-name="${escapeHtml(preset.name)}">
-      <strong>${escapeHtml(preset.name)}</strong>
-      <div class="button-row">
-        <button class="secondary outline load-preset">Load</button>
+      <i data-lucide="bookmark"></i>
+      <div><strong>${escapeHtml(preset.name)}</strong></div>
+      <div class="item-actions">
+        <button class="ghost load-preset"><i data-lucide="rotate-ccw"></i> Load</button>
         <button class="icon-btn delete-preset" aria-label="Delete ${escapeHtml(preset.name)}"><i data-lucide="trash"></i></button>
       </div>
     </li>
@@ -387,6 +395,7 @@ async function renderHistory() {
 
 			return `
       <li>
+        <i data-lucide="${entry.auto ? "timer" : "wand-sparkles"}"></i>
         <div>
           <strong>${dateStr}${autoLabel}</strong>
           <small>${groupCount} groups, ${tabCount} tabs</small>
@@ -395,6 +404,7 @@ async function renderHistory() {
     `;
 		})
 		.join("");
+	renderIcons(elements.historyList);
 }
 
 async function handleClearHistory() {
@@ -412,8 +422,24 @@ function escapeHtml(text) {
 	return div.innerHTML;
 }
 
+// Highlights the sidebar link of the section currently in view.
+function trackActiveSection() {
+	const links = new Map([...document.querySelectorAll(".nav a")].map((a) => [a.getAttribute("href").slice(1), a]));
+	const observer = new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) {
+				if (!entry.isIntersecting) continue;
+				for (const a of links.values()) a.classList.remove("active");
+				links.get(entry.target.id)?.classList.add("active");
+			}
+		},
+		{ rootMargin: "0px 0px -70% 0px" },
+	);
+	for (const id of links.keys()) observer.observe(document.getElementById(id));
+}
+
 function attachEventListeners() {
-	elements.providerSelect.addEventListener("change", handleProviderChange);
+	for (const radio of elements.providerRadios) radio.addEventListener("change", handleProviderChange);
 	elements.saveLocalBtn.addEventListener("click", handleSaveLocal);
 	elements.loadModelsBtn.addEventListener("click", handleLoadModels);
 	elements.testLocalBtn.addEventListener("click", handleTestLocal);

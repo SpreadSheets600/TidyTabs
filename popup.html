@@ -1,21 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 	<head>
 		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=340" />
+		<meta name="viewport" content="width=360" />
 		<title>TidyTabs</title>
 		<link rel="icon" href="icons/icon32.png" />
 		<link rel="stylesheet" href="styles.css" />
 	</head>
 	<body data-page="popup">
 		<main>
-			<header class="brand">
-				<img src="icons/logo.svg" alt="" width="24" height="24" />
-				<span class="brand-name">TidyTabs</span>
+			<header class="topbar">
+				<img src="icons/logo.svg" alt="" width="28" height="28" />
+				<div class="topbar-title">
+					<span class="brand-name">TidyTabs</span>
+					<span id="providerBadge" class="badge"><i data-lucide="cpu"></i><span>Built-in</span></span>
+				</div>
 				<button id="settingsBtn" class="icon-btn" title="Settings (S)" aria-label="Settings"><i data-lucide="settings"></i></button>
 			</header>
 
-			<p class="summary"><span id="tabCount">–</span> tabs in <span id="scopeDisplay">this window</span></p>
+			<div class="stats">
+				<div class="stat">
+					<i data-lucide="app-window"></i>
+					<strong id="tabCount">–</strong>
+					<span>This window</span>
+				</div>
+				<div class="stat">
+					<i data-lucide="square-stack"></i>
+					<strong id="allTabCount">–</strong>
+					<span>All windows</span>
+				</div>
+				<div class="stat">
+					<i data-lucide="boxes"></i>
+					<strong id="groupCount">–</strong>
+					<span>Groups</span>
+				</div>
+			</div>
 
 			<div id="apiKeyWarning" class="notice notice-warning hidden">
 				<i data-lucide="plug-zap"></i>
@@ -23,44 +42,44 @@
 				<button id="addApiKeyBtn" class="link-btn">Set up</button>
 			</div>
 
-			<div class="field">
-				<span class="field-label">Tabs</span>
-				<div role="group" class="segmented">
-					<button id="scopeCurrent" data-scope="current">This window</button>
-					<button id="scopeAll" data-scope="all">All windows</button>
+			<section class="panel">
+				<div class="panel-row">
+					<span class="row-label"><i data-lucide="layers"></i> Tabs</span>
+					<div role="group" class="segmented">
+						<button id="scopeCurrent" data-scope="current"><i data-lucide="app-window"></i> Window</button>
+						<button id="scopeAll" data-scope="all"><i data-lucide="square-stack"></i> All</button>
+					</div>
 				</div>
-			</div>
-
-			<div class="field">
-				<span class="field-label">Mode</span>
-				<div role="group" class="segmented">
-					<button id="modePreview" data-mode="preview">Preview first</button>
-					<button id="modeInstant" data-mode="instant">Apply now</button>
+				<div class="panel-row">
+					<span class="row-label"><i data-lucide="eye"></i> Mode</span>
+					<div role="group" class="segmented">
+						<button id="modePreview" data-mode="preview"><i data-lucide="eye"></i> Preview</button>
+						<button id="modeInstant" data-mode="instant"><i data-lucide="zap"></i> Instant</button>
+					</div>
 				</div>
-			</div>
-
-			<label class="switch-row" for="autoOrganizeToggle">
-				<span>
-					Auto-organize
-					<small id="autoStatus">Off</small>
-				</span>
-				<input type="checkbox" role="switch" id="autoOrganizeToggle" />
-			</label>
+				<label class="panel-row" for="autoOrganizeToggle">
+					<span class="row-label">
+						<i data-lucide="timer"></i> Auto-organize
+						<small id="autoStatus">Off</small>
+					</span>
+					<input type="checkbox" role="switch" id="autoOrganizeToggle" />
+				</label>
+			</section>
 
 			<div class="actions">
-				<button id="organizeBtn"><i data-lucide="layers"></i> Organize tabs</button>
-				<button id="clearBtn" class="secondary outline"><i data-lucide="ungroup"></i> Clear groups</button>
+				<button id="organizeBtn" class="primary"><i data-lucide="wand-sparkles"></i> Organize tabs</button>
+				<button id="clearBtn" class="ghost"><i data-lucide="ungroup"></i> Clear groups</button>
 			</div>
 
-			<section id="previewSection" class="preview hidden" aria-label="Suggested groups">
-				<header class="preview-header">
-					<span>Suggested groups</span>
+			<section id="previewSection" class="panel preview hidden" aria-label="Suggested groups">
+				<header class="panel-header">
+					<span><i data-lucide="layout-grid"></i> Suggested groups</span>
 					<button id="closePreviewBtn" class="icon-btn" aria-label="Discard preview"><i data-lucide="x"></i></button>
 				</header>
 				<ul id="previewContent" class="group-list"></ul>
-				<div class="actions">
-					<button id="applyBtn"><i data-lucide="check"></i> Apply groups</button>
-					<button id="editBtn" class="secondary outline"><i data-lucide="pencil"></i> Edit prompt</button>
+				<div class="actions actions-split">
+					<button id="editBtn" class="ghost"><i data-lucide="pencil"></i> Edit prompt</button>
+					<button id="applyBtn" class="primary"><i data-lucide="check"></i> Apply</button>
 				</div>
 			</section>
 
@@ -79,7 +98,12 @@
 				<span id="successText"></span>
 			</div>
 
-			<footer class="hint"><kbd>Enter</kbd> organize <kbd>S</kbd> settings <kbd>Ctrl+Shift+G</kbd> open</footer>
+			<footer class="hint">
+				<i data-lucide="keyboard"></i>
+				<span><kbd>Enter</kbd> organize</span>
+				<span><kbd>S</kbd> settings</span>
+				<span><kbd>Ctrl+Shift+G</kbd> open</span>
+			</footer>
 		</main>
 
 		<script src="popup.js" type="module"></script>
