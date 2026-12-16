@@ -84,8 +84,8 @@ AI-powered browser tab organization using OpenRouter to intelligently group your
 
 Pick one in Settings > Provider:
 
-- **Local server** - tabs stay on your machine. Run Ollama (`OLLAMA_ORIGINS="chrome-extension://*" ollama serve`) or LM Studio, press "Load models", choose one (a 3B+ instruct model such as `qwen2.5:3b` works well) and press Test. Titles and URLs are shortened for local models because they have small context windows.
-- **OpenRouter** - hosted models, needs an API key.
+- **Local server** (default, recommended) - tabs stay on your machine. Run Ollama (`OLLAMA_ORIGINS="chrome-extension://*" ollama serve`) or LM Studio, press "Load models", choose one (a 3B+ instruct model such as `qwen2.5:3b` works well) and press Test. Titles and URLs are shortened for local models because they have small context windows.
+- **OpenRouter** - hosted models, needs an API key. Existing installs with a saved key stay on OpenRouter.
 - **Built-in** - no server, no key, works offline. Groups by title words and site using TF-IDF clustering. Less smart than a model (it can't know Spotify and Lo-fi are both music), but instant.
 
 ### Configuration

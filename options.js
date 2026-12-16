@@ -61,7 +61,7 @@ async function init() {
 
 	elements.modelInput.value = settings.selectedModel || getDefaultModel();
 
-	elements.providerSelect.value = settings.provider || "openrouter";
+	elements.providerSelect.value = settings.provider;
 	elements.localUrlInput.value = settings.localBaseUrl || DEFAULT_LOCAL_URL;
 	elements.localModelInput.value = settings.localModel || "";
 	updateProviderVisibility();
