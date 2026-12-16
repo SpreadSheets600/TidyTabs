@@ -1,9 +1,21 @@
-import { getSettings, saveSettings, saveApiKey, getPresets, savePreset, deletePreset, getHistory, clearHistory, DEFAULT_PROMPT_TEMPLATE } from "./lib/storage.js";
+import { getSettings, saveSettings, saveApiKey, isProviderConfigured, DEFAULT_LOCAL_URL, getPresets, savePreset, deletePreset, getHistory, clearHistory, DEFAULT_PROMPT_TEMPLATE } from "./lib/storage.js";
 import { testApiKey, getDefaultModel } from "./lib/openrouter.js";
+import { callLocal, listLocalModels, normalizeBaseUrl } from "./lib/local.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
 
 const elements = {
+	providerSelect: document.getElementById("providerSelect"),
+	localCard: document.getElementById("localCard"),
+	openrouterCard: document.getElementById("openrouterCard"),
+	localUrlInput: document.getElementById("localUrlInput"),
+	localModelInput: document.getElementById("localModelInput"),
+	localModelList: document.getElementById("localModelList"),
+	localStatus: document.getElementById("localStatus"),
+	saveLocalBtn: document.getElementById("saveLocalBtn"),
+	loadModelsBtn: document.getElementById("loadModelsBtn"),
+	testLocalBtn: document.getElementById("testLocalBtn"),
+
 	apiKeyInput: document.getElementById("apiKeyInput"),
 	toggleApiKeyBtn: document.getElementById("toggleApiKeyBtn"),
 
@@ -49,6 +61,11 @@ async function init() {
 
 	elements.modelInput.value = settings.selectedModel || getDefaultModel();
 
+	elements.providerSelect.value = settings.provider || "openrouter";
+	elements.localUrlInput.value = settings.localBaseUrl || DEFAULT_LOCAL_URL;
+	elements.localModelInput.value = settings.localModel || "";
+	updateProviderVisibility();
+
 	elements.defaultScope.value = settings.scope || "current";
 	elements.defaultMode.value = settings.mode || "preview";
 
@@ -65,6 +82,68 @@ async function init() {
 	await renderPresets();
 	await renderHistory();
 	attachEventListeners();
+}
+
+function updateProviderVisibility() {
+	const provider = elements.providerSelect.value;
+	elements.localCard.classList.toggle("hidden", provider !== "local");
+	elements.openrouterCard.classList.toggle("hidden", provider !== "openrouter");
+}
+
+function showLocalStatus(message, type = "info") {
+	elements.localStatus.textContent = message;
+	elements.localStatus.className = `uk-alert${type === "error" ? " uk-alert-destructive" : ""} uk-margin-small-top`;
+}
+
+async function handleProviderChange() {
+	updateProviderVisibility();
+	await saveSettings({ provider: elements.providerSelect.value });
+}
+
+async function handleSaveLocal() {
+	const url = normalizeBaseUrl(elements.localUrlInput.value);
+	const model = elements.localModelInput.value.trim();
+	if (!url) {
+		showLocalStatus("Enter a valid server URL", "error");
+		return;
+	}
+	elements.localUrlInput.value = url;
+	await saveSettings({ localBaseUrl: url, localModel: model });
+	showLocalStatus(model ? "Saved" : "Saved. Pick a model name to finish setup.", model ? "success" : "info");
+}
+
+async function handleLoadModels() {
+	showLocalStatus("Asking the server for its models...", "info");
+	try {
+		const models = await listLocalModels(elements.localUrlInput.value);
+		elements.localModelList.innerHTML = "";
+		for (const id of models) {
+			const option = document.createElement("option");
+			option.value = id;
+			elements.localModelList.appendChild(option);
+		}
+		if (!elements.localModelInput.value && models.length > 0) {
+			elements.localModelInput.value = models[0];
+		}
+		showLocalStatus(models.length ? `Found ${models.length} model(s)` : "Server is up but reports no models. Pull one first.", models.length ? "success" : "error");
+	} catch (error) {
+		showLocalStatus(error.message, "error");
+	}
+}
+
+async function handleTestLocal() {
+	const model = elements.localModelInput.value.trim();
+	if (!model) {
+		showLocalStatus("Choose a model first", "error");
+		return;
+	}
+	showLocalStatus(`Testing ${model}...`, "info");
+	try {
+		const result = await callLocal(elements.localUrlInput.value, model, 'Group these tabs: [{"id":1,"title":"React docs","url":"react.dev"},{"id":2,"title":"Vue guide","url":"vuejs.org"}]');
+		showLocalStatus(`Works. Got ${result.groups.length} group(s) back.`, "success");
+	} catch (error) {
+		showLocalStatus(error.message, "error");
+	}
 }
 
 function updateAutoOrganizeIntervalVisibility() {
@@ -162,10 +241,10 @@ async function handleAutoOrganizeChange() {
 	updateAutoOrganizeIntervalVisibility();
 
 	const settings = await getSettings();
-	if (enabled && !settings.apiKey) {
+	if (enabled && !isProviderConfigured(settings)) {
 		elements.autoOrganize.checked = false;
 		updateAutoOrganizeIntervalVisibility();
-		showApiKeyStatus("Add API key first before enabling auto-organize", "error");
+		showApiKeyStatus("Set up a provider first before enabling auto-organize", "error");
 		return;
 	}
 
@@ -334,6 +413,10 @@ function escapeHtml(text) {
 }
 
 function attachEventListeners() {
+	elements.providerSelect.addEventListener("change", handleProviderChange);
+	elements.saveLocalBtn.addEventListener("click", handleSaveLocal);
+	elements.loadModelsBtn.addEventListener("click", handleLoadModels);
+	elements.testLocalBtn.addEventListener("click", handleTestLocal);
 	elements.saveApiKeyBtn.addEventListener("click", handleSaveApiKey);
 	elements.testApiKeyBtn.addEventListener("click", handleTestApiKey);
 	elements.toggleApiKeyBtn.addEventListener("click", toggleApiKeyVisibility);

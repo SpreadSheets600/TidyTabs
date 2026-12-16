@@ -493,7 +493,8 @@ body[data-page="popup"] .card-body {
   font-size: 0.875rem;
 }
 
-.alert.hidden {
+.alert.hidden,
+.card.hidden {
   display: none;
 }
 
