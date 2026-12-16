@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "TidyTabs",
   "version": "1.2.0",
-  "description": "AI-powered tab organization using OpenRouter. Group your tabs intelligently with full control over prompts and behavior.",
+  "description": "Sort your tabs into named tab groups with a model in your browser, on your machine, or through OpenRouter.",
   "browser_specific_settings": {
     "gecko": {
       "id": "support@novatra.in"

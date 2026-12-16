@@ -4,313 +4,202 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>TidyTabs Settings</title>
+		<link rel="icon" href="icons/icon32.png" />
 		<link rel="stylesheet" href="styles.css" />
 	</head>
 	<body data-page="options">
-		<div class="container">
-			<div class="wrapper">
-				<header class="header">
-					<span class="header-icon">⚡</span>
-					<h1 class="header-title">TidyTabs Settings</h1>
-				</header>
+		<main class="container">
+			<header class="brand">
+				<img src="icons/logo.svg" alt="" width="32" height="32" />
+				<h1 class="brand-name">TidyTabs settings</h1>
+			</header>
 
-				<main class="main">
-					<section class="card">
-						<header class="card-header">
-							<h2 class="card-title">
-								<span>🧠</span>
-								Provider
-							</h2>
-						</header>
-						<section class="card-body">
-							<div class="setting-row">
-								<div class="setting-info">
-									<p class="setting-label">Where the model runs</p>
-									<p class="setting-description">OpenRouter (hosted) or a model on your own machine</p>
-								</div>
-								<select id="providerSelect" class="input" style="width: 100%; max-width: 300px">
-									<option value="local">Local server (Ollama / LM Studio) - recommended</option>
-									<option value="openrouter">OpenRouter (hosted)</option>
-									<option value="builtin">Built-in (in-browser model, works offline)</option>
-								</select>
-							</div>
-						</section>
-					</section>
+			<section class="section">
+				<h2><i data-lucide="cpu"></i> Provider</h2>
+				<div class="setting">
+					<div>
+						<p>Where the model runs</p>
+						<small>A server on your machine, OpenRouter, or inside the browser</small>
+					</div>
+					<select id="providerSelect">
+						<option value="local">Local server (Ollama / LM Studio)</option>
+						<option value="openrouter">OpenRouter (hosted)</option>
+						<option value="builtin">Built-in (offline)</option>
+					</select>
+				</div>
+			</section>
 
-					<section class="card" id="localCard">
-						<header class="card-header">
-							<h2 class="card-title">
-								<span>💻</span>
-								Local Model
-							</h2>
-						</header>
-						<section class="card-body">
-							<p class="text-sm">
-								Tabs never leave your computer. Works with any OpenAI-compatible server. Ollama is <code>http://localhost:11434</code>, LM Studio is <code>http://localhost:1234</code>.
-								For Ollama, start it with <code>OLLAMA_ORIGINS="chrome-extension://*"</code> so the extension is allowed to connect.
-							</p>
-							<div class="setting-row" style="margin-top: 1rem">
-								<div class="setting-info">
-									<p class="setting-label">Server URL</p>
-								</div>
-								<input type="text" id="localUrlInput" class="input" style="width: 100%; max-width: 300px" placeholder="http://localhost:11434/v1" autocomplete="off" />
-							</div>
-							<div class="setting-row">
-								<div class="setting-info">
-									<p class="setting-label">Model</p>
-									<p class="setting-description">Use "Load models" to pick one the server has</p>
-								</div>
-								<input type="text" id="localModelInput" list="localModelList" class="input" style="width: 100%; max-width: 300px" placeholder="e.g. qwen2.5:3b" autocomplete="off" />
-								<datalist id="localModelList"></datalist>
-							</div>
-							<div id="localStatus" class="alert alert-info hidden" role="status"></div>
-						</section>
-						<footer class="card-footer">
-							<button id="saveLocalBtn" class="btn btn-primary">Save</button>
-							<button id="loadModelsBtn" class="btn btn-secondary">Load models</button>
-							<button id="testLocalBtn" class="btn btn-secondary">Test</button>
-						</footer>
-					</section>
+			<section class="section" id="localCard">
+				<h2><i data-lucide="hard-drive"></i> Local model</h2>
+				<p class="section-intro">
+					Tabs never leave your computer. Works with any OpenAI-compatible server: Ollama runs at <code>http://localhost:11434</code>, LM Studio at <code>http://localhost:1234</code>. Start Ollama
+					with <code>OLLAMA_ORIGINS="chrome-extension://*"</code> so the extension can connect.
+				</p>
+				<div class="setting">
+					<div><p>Server URL</p></div>
+					<input type="text" id="localUrlInput" placeholder="http://localhost:11434/v1" autocomplete="off" />
+				</div>
+				<div class="setting">
+					<div>
+						<p>Model</p>
+						<small>Press Load models to pick one the server has</small>
+					</div>
+					<input type="text" id="localModelInput" list="localModelList" placeholder="e.g. qwen2.5:3b" autocomplete="off" />
+					<datalist id="localModelList"></datalist>
+				</div>
+				<div class="button-row">
+					<button id="saveLocalBtn"><i data-lucide="save"></i> Save</button>
+					<button id="loadModelsBtn" class="secondary outline"><i data-lucide="list"></i> Load models</button>
+					<button id="testLocalBtn" class="secondary outline"><i data-lucide="flask-conical"></i> Test</button>
+				</div>
+				<div id="localStatus" class="notice status hidden" role="status"></div>
+			</section>
 
-					<section class="card" id="openrouterCard">
-						<header class="card-header">
-							<h2 class="card-title">
-								<span>🔑</span>
-								API Key
-							</h2>
-						</header>
-						<section class="card-body">
-							<p class="text-sm">
-								Enter your OpenRouter API key from
-								<a href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter</a>. Your key is stored locally and never sent anywhere except to OpenRouter.
-							</p>
-							<div class="input-group">
-								<input type="password" id="apiKeyInput" class="input" placeholder="Enter your OpenRouter API key" autocomplete="off" />
-								<button id="toggleApiKeyBtn" class="btn btn-icon" title="Toggle visibility">👁</button>
-							</div>
-							<div id="apiKeyStatus" class="alert alert-info hidden" role="status"></div>
+			<section class="section" id="openrouterCard">
+				<h2><i data-lucide="key-round"></i> OpenRouter</h2>
+				<p class="section-intro">
+					Get a key from <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. It is stored in this browser and only sent to OpenRouter.
+				</p>
+				<div class="setting">
+					<div><p>API key</p></div>
+					<div role="group" class="inline-form">
+						<input type="password" id="apiKeyInput" placeholder="sk-or-…" autocomplete="off" />
+						<button id="toggleApiKeyBtn" class="secondary outline" title="Show or hide key" aria-label="Show or hide key"><i data-lucide="eye"></i></button>
+					</div>
+				</div>
+				<div class="setting">
+					<div>
+						<p>Model</p>
+						<small>Any model ID from <a href="https://openrouter.ai/models" target="_blank" rel="noopener">OpenRouter</a></small>
+					</div>
+					<input type="text" id="modelInput" placeholder="e.g. openai/gpt-oss-120b:free" autocomplete="off" />
+				</div>
+				<div class="button-row">
+					<button id="saveApiKeyBtn"><i data-lucide="save"></i> Save key</button>
+					<button id="testApiKeyBtn" class="secondary outline"><i data-lucide="flask-conical"></i> Test key</button>
+				</div>
+				<div id="apiKeyStatus" class="notice status hidden" role="status"></div>
+			</section>
 
-							<div class="setting-row" style="margin-top: 1rem">
-								<div class="setting-info">
-									<p class="setting-label">Model</p>
-									<p class="setting-description">Any model from <a href="https://openrouter.ai/models" target="_blank" rel="noopener">OpenRouter</a></p>
-								</div>
-								<input type="text" id="modelInput" class="input" style="width: 100%; max-width: 300px" placeholder="e.g. openai/gpt-oss-120b:free" autocomplete="off" />
-							</div>
-						</section>
-						<footer class="card-footer">
-							<button id="saveApiKeyBtn" class="btn btn-primary">Save Key</button>
-							<button id="testApiKeyBtn" class="btn btn-secondary">Test Key</button>
-						</footer>
-					</section>
+			<section class="section">
+				<h2><i data-lucide="sliders-horizontal"></i> Defaults</h2>
+				<div class="setting">
+					<div>
+						<p>Tabs to organize</p>
+						<small>Used when the popup opens</small>
+					</div>
+					<select id="defaultScope">
+						<option value="current">This window</option>
+						<option value="all">All windows</option>
+					</select>
+				</div>
+				<div class="setting">
+					<div>
+						<p>Mode</p>
+						<small>Review groups first, or apply them right away</small>
+					</div>
+					<select id="defaultMode">
+						<option value="preview">Preview first</option>
+						<option value="instant">Apply now</option>
+					</select>
+				</div>
+				<label class="setting" for="respectPinned">
+					<div>
+						<p>Leave pinned tabs alone</p>
+						<small>Pinned tabs are never grouped</small>
+					</div>
+					<input type="checkbox" role="switch" id="respectPinned" checked />
+				</label>
+				<label class="setting" for="respectExistingGroups">
+					<div>
+						<p>Keep existing groups</p>
+						<small>Tabs already in a group stay where they are</small>
+					</div>
+					<input type="checkbox" role="switch" id="respectExistingGroups" />
+				</label>
+				<label class="setting" for="autoOrganize">
+					<div>
+						<p>Auto-organize</p>
+						<small>Group tabs on a schedule</small>
+					</div>
+					<input type="checkbox" role="switch" id="autoOrganize" />
+				</label>
+				<div class="setting" id="autoOrganizeIntervalRow">
+					<div><p>Run every</p></div>
+					<select id="autoOrganizeInterval">
+						<option value="2">2 minutes</option>
+						<option value="5">5 minutes</option>
+						<option value="10">10 minutes</option>
+						<option value="15">15 minutes</option>
+						<option value="30">30 minutes</option>
+						<option value="60">1 hour</option>
+					</select>
+				</div>
+			</section>
 
-					<section class="card">
-						<header class="card-header">
-							<h2 class="card-title">
-								<span>⚙️</span>
-								Default Settings
-							</h2>
-						</header>
-						<section class="card-body">
-							<div class="setting-row">
-								<div class="setting-info">
-									<p class="setting-label">Default Scope</p>
-									<p class="setting-description">Which tabs to organize by default</p>
-								</div>
-								<select id="defaultScope" class="select">
-									<option value="current">Current Window</option>
-									<option value="all">All Windows</option>
-								</select>
-							</div>
+			<section class="section">
+				<h2><i data-lucide="mouse-pointer-click"></i> Right-click menu</h2>
+				<p class="section-intro">"Organize tabs" in the right-click menu applies groups right away and follows the pinned and existing-group settings above.</p>
+				<div class="setting">
+					<div><p>Tabs to organize</p></div>
+					<select id="contextMenuScope">
+						<option value="current">This window</option>
+						<option value="all">All windows</option>
+					</select>
+				</div>
+			</section>
 
-							<div class="setting-row">
-								<div class="setting-info">
-									<p class="setting-label">Default Mode</p>
-									<p class="setting-description">Preview changes or apply instantly</p>
-								</div>
-								<select id="defaultMode" class="select">
-									<option value="preview">Preview First</option>
-									<option value="instant">Instant Apply</option>
-								</select>
-							</div>
+			<section class="section">
+				<h2><i data-lucide="text-cursor-input"></i> Prompt</h2>
+				<p class="section-intro">The instructions sent to the model. <code>{{TAB_DATA}}</code>, <code>{{TAB_COUNT}}</code>, <code>{{DOMAINS}}</code> and <code>{{WINDOW_ID}}</code> are filled in for you.</p>
+				<textarea id="promptTemplate" rows="12" spellcheck="false"></textarea>
+				<div class="button-row">
+					<button id="savePromptBtn"><i data-lucide="save"></i> Save prompt</button>
+					<button id="resetPromptBtn" class="secondary outline"><i data-lucide="rotate-ccw"></i> Reset to default</button>
+				</div>
 
-							<div class="setting-row">
-								<div class="setting-info">
-									<p class="setting-label">Respect Pinned Tabs</p>
-									<p class="setting-description">Don't group pinned tabs</p>
-								</div>
-								<div class="toggle-wrapper">
-									<input type="checkbox" id="respectPinned" class="toggle" checked />
-									<label for="respectPinned"></label>
-								</div>
-							</div>
+				<details>
+					<summary>What the variables contain</summary>
+					<table>
+						<tbody>
+							<tr>
+								<td><code>{{TAB_DATA}}</code></td>
+								<td>JSON array of tabs with id, title, url and domain</td>
+							</tr>
+							<tr>
+								<td><code>{{TAB_COUNT}}</code></td>
+								<td>Number of tabs being organized</td>
+							</tr>
+							<tr>
+								<td><code>{{DOMAINS}}</code></td>
+								<td>Unique domain names</td>
+							</tr>
+							<tr>
+								<td><code>{{WINDOW_ID}}</code></td>
+								<td>Current window ID, when organizing one window</td>
+							</tr>
+						</tbody>
+					</table>
+				</details>
 
-							<div class="setting-row">
-								<div class="setting-info">
-									<p class="setting-label">Respect Existing Groups</p>
-									<p class="setting-description">Don't re-group already grouped tabs</p>
-								</div>
-								<div class="toggle-wrapper">
-									<input type="checkbox" id="respectExistingGroups" class="toggle" />
-									<label for="respectExistingGroups"></label>
-								</div>
-							</div>
+				<h3>Saved prompts</h3>
+				<div role="group" class="inline-form">
+					<input type="text" id="presetNameInput" placeholder="Name this prompt" />
+					<button id="savePresetBtn" class="secondary outline"><i data-lucide="bookmark-plus"></i> Save</button>
+				</div>
+				<ul id="presetsList" class="item-list"></ul>
+			</section>
 
-							<div class="setting-row">
-								<div class="setting-info">
-									<p class="setting-label">Auto-Organize</p>
-									<p class="setting-description">Automatically organize tabs on a schedule</p>
-								</div>
-								<div class="toggle-wrapper">
-									<input type="checkbox" id="autoOrganize" class="toggle" />
-									<label for="autoOrganize"></label>
-								</div>
-							</div>
+			<section class="section">
+				<h2><i data-lucide="rotate-ccw-clock"></i> History</h2>
+				<ul id="historyList" class="item-list"></ul>
+				<div class="button-row">
+					<button id="clearHistoryBtn" class="secondary outline"><i data-lucide="trash"></i> Clear history</button>
+				</div>
+			</section>
 
-							<div class="setting-row" id="autoOrganizeIntervalRow">
-								<div class="setting-info">
-									<p class="setting-label">Auto-Organize Interval</p>
-									<p class="setting-description">How often to organize (min 2 minutes)</p>
-								</div>
-								<select id="autoOrganizeInterval" class="select">
-									<option value="2">2 minutes</option>
-									<option value="5">5 minutes</option>
-									<option value="10">10 minutes</option>
-									<option value="15">15 minutes</option>
-									<option value="30">30 minutes</option>
-									<option value="60">1 hour</option>
-								</select>
-							</div>
-						</section>
-					</section>
-
-					<section class="card">
-						<header class="card-header">
-							<h2 class="card-title">
-								<span>🖱️</span>
-								Context Menu Settings
-							</h2>
-						</header>
-						<section class="card-body">
-							<p class="text-sm">Configure how the right-click "Organize Tabs" option works. Context menu always applies changes instantly (no preview).</p>
-
-							<div class="setting-row">
-								<div class="setting-info">
-									<p class="setting-label">Context Menu Scope</p>
-									<p class="setting-description">Which tabs to organize from context menu</p>
-								</div>
-								<select id="contextMenuScope" class="select">
-									<option value="current">Current Window</option>
-									<option value="all">All Windows</option>
-								</select>
-							</div>
-
-							<div class="setting-row">
-								<div class="setting-info">
-									<p class="setting-label">Respect Pinned Tabs</p>
-									<p class="setting-description">Don't group pinned tabs (uses default setting)</p>
-								</div>
-								<span class="text-sm">Follows global setting above</span>
-							</div>
-
-							<div class="setting-row">
-								<div class="setting-info">
-									<p class="setting-label">Respect Existing Groups</p>
-									<p class="setting-description">Don't re-group tabs (uses default setting)</p>
-								</div>
-								<span class="text-sm">Follows global setting above</span>
-							</div>
-						</section>
-					</section>
-
-					<section class="card">
-						<header class="card-header">
-							<h2 class="card-title">
-								<span>📝</span>
-								Prompt Template
-							</h2>
-						</header>
-						<section class="card-body">
-							<p class="text-sm">
-								Customize the prompt sent to the AI. Use variables like
-								<code>{{TAB_DATA}}</code>, <code>{{TAB_COUNT}}</code>, <code>{{DOMAINS}}</code>.
-							</p>
-							<textarea id="promptTemplate" class="textarea" rows="12" spellcheck="false"></textarea>
-						</section>
-						<footer class="card-footer">
-							<button id="savePromptBtn" class="btn btn-primary">Save Prompt</button>
-							<button id="resetPromptBtn" class="btn btn-secondary">Reset to Default</button>
-						</footer>
-						<div class="card-body">
-							<h3 class="text-medium">Presets</h3>
-							<div class="input-group">
-								<input type="text" id="presetNameInput" class="input" placeholder="Preset name" />
-								<button id="savePresetBtn" class="btn btn-secondary">Save Preset</button>
-							</div>
-							<div id="presetsList" class="presets-list">
-								<!-- Presets will be rendered here -->
-							</div>
-						</div>
-					</section>
-
-					<section class="card">
-						<header class="card-header">
-							<h2 class="card-title">
-								<span>📜</span>
-								History
-							</h2>
-						</header>
-						<section class="card-body">
-							<div id="historyList" class="history-list">
-								<!-- History will be rendered here -->
-							</div>
-							<button id="clearHistoryBtn" class="btn btn-error">Clear History</button>
-						</section>
-					</section>
-
-					<section class="card">
-						<header class="card-header">
-							<h2 class="card-title">
-								<span>📚</span>
-								Variable Reference
-							</h2>
-						</header>
-						<section class="card-body">
-							<table class="table">
-								<thead>
-									<tr>
-										<th>Variable</th>
-										<th>Description</th>
-									</tr>
-								</thead>
-								<tbody>
-									<tr>
-										<td><code>{{TAB_DATA}}</code></td>
-										<td>JSON array of tab objects with id, title, url, domain</td>
-									</tr>
-									<tr>
-										<td><code>{{TAB_COUNT}}</code></td>
-										<td>Total number of tabs being organized</td>
-									</tr>
-									<tr>
-										<td><code>{{DOMAINS}}</code></td>
-										<td>Array of unique domain names</td>
-									</tr>
-									<tr>
-										<td><code>{{WINDOW_ID}}</code></td>
-										<td>Current window ID (when using current window scope)</td>
-									</tr>
-								</tbody>
-							</table>
-						</section>
-					</section>
-				</main>
-
-				<footer class="footer">
-					<p>TidyTabs v1.0.0 • Made with ⚡</p>
-				</footer>
-			</div>
-		</div>
+			<footer>TidyTabs <span id="version"></span></footer>
+		</main>
 
 		<script src="options.js" type="module"></script>
 	</body>

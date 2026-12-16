@@ -1,5 +1,6 @@
 import { getSettings, saveSettings, isProviderConfigured } from "./lib/storage.js";
 import { getColorForGroup } from "./lib/colors.js";
+import { renderIcons } from "./lib/icons.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
 
@@ -48,6 +49,7 @@ let currentSettings = {};
 let previewGroups = null;
 
 async function init() {
+	renderIcons();
 	currentSettings = await getSettings();
 
 	updateControls();
@@ -62,8 +64,9 @@ async function init() {
 }
 
 function styleToggleButton(button, active) {
-	button.classList.toggle("btn-primary", active);
-	button.classList.toggle("btn-outline", !active);
+	button.classList.toggle("outline", !active);
+	button.classList.toggle("secondary", !active);
+	button.setAttribute("aria-pressed", String(active));
 }
 
 function updateControls() {
@@ -79,7 +82,7 @@ function updateControls() {
 	styleToggleButton(elements.modePreview, modePreviewActive);
 	styleToggleButton(elements.modeInstant, modeInstantActive);
 
-	elements.scopeDisplay.textContent = currentSettings.scope === "current" ? "current window" : "all windows";
+	elements.scopeDisplay.textContent = currentSettings.scope === "current" ? "this window" : "all windows";
 }
 
 function updateAutoOrganizeUI() {
@@ -92,7 +95,7 @@ async function updateStats() {
 	try {
 		const response = await browserAPI.runtime.sendMessage({ action: "getStats" });
 		const count = currentSettings.scope === "current" ? response.currentWindow : response.allWindows;
-		elements.tabCount.innerHTML = `<span class="font-semibold text-base-content">${count}</span> tabs`;
+		elements.tabCount.textContent = count;
 	} catch (error) {
 		console.error("Failed to get stats:", error);
 	}
@@ -104,7 +107,7 @@ function checkApiKey() {
 	elements.organizeBtn.disabled = !hasKey;
 }
 
-function showLoading(show = true, text = "Analyzing tabs...") {
+function showLoading(show = true, text = "Grouping tabs…") {
 	const textEl = elements.loadingOverlay.querySelector("span");
 	if (textEl) textEl.textContent = text;
 	elements.loadingOverlay.classList.toggle("hidden", !show);
@@ -136,14 +139,10 @@ function renderPreview(groups) {
 
 	groups.forEach((group) => {
 		const color = getColorForGroup(group.label);
-		const item = document.createElement("div");
-		item.className = "flex items-center gap-3 rounded-lg border border-base-300 px-3 py-2 bg-base-100 hover:bg-base-200 cursor-default";
+		const item = document.createElement("li");
 		item.innerHTML = `
-		  <div class="h-3 w-3 rounded-full" style="background-color: ${color}"></div>
-		  <div>
-		    <p class="text-sm font-semibold">${escapeHtml(group.label)}</p>
-		    <p class="text-xs text-base-content/70">${group.tabIds.length} tabs</p>
-		  </div>
+		  <span class="group-chip" style="--chip: var(--group-${color})">${escapeHtml(group.label)}</span>
+		  <span class="group-count">${group.tabIds.length} tabs</span>
 		`;
 
 		if (group.tabs) {
