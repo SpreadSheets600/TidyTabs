@@ -85,6 +85,7 @@ async function init() {
 
 	await renderPresets();
 	await renderHistory();
+	setSidebarCollapsed(localStorage.getItem("sidebarCollapsed") === "true");
 	attachEventListeners();
 	trackActiveSection();
 }
@@ -438,7 +439,23 @@ function trackActiveSection() {
 	for (const id of links.keys()) observer.observe(document.getElementById(id));
 }
 
+// Collapsed state is a per-device layout preference, so localStorage is enough.
+function setSidebarCollapsed(collapsed) {
+	document.querySelector(".layout").classList.toggle("sidebar-collapsed", collapsed);
+	const button = document.getElementById("sidebarToggle");
+	const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+	button.title = label;
+	button.setAttribute("aria-label", label);
+	button.setAttribute("aria-expanded", String(!collapsed));
+	button.innerHTML = `<i data-lucide="${collapsed ? "panel-left-open" : "panel-left-close"}"></i>`;
+	renderIcons(button);
+	localStorage.setItem("sidebarCollapsed", String(collapsed));
+}
+
 function attachEventListeners() {
+	document.getElementById("sidebarToggle").addEventListener("click", () => {
+		setSidebarCollapsed(!document.querySelector(".layout").classList.contains("sidebar-collapsed"));
+	});
 	for (const radio of elements.providerRadios) radio.addEventListener("change", handleProviderChange);
 	elements.saveLocalBtn.addEventListener("click", handleSaveLocal);
 	elements.loadModelsBtn.addEventListener("click", handleLoadModels);

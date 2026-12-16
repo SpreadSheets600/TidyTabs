@@ -471,17 +471,21 @@ label.panel-row {
 
 .layout {
 	display: grid;
-	grid-template-columns: 240px 1fr;
+	grid-template-columns: auto 1fr;
 	min-height: 100vh;
 }
 
 .sidebar {
 	position: sticky;
 	top: 0;
+	align-self: start;
 	display: flex;
 	flex-direction: column;
 	gap: 1.5rem;
+	width: 240px;
 	height: 100vh;
+	overflow-y: auto;
+	transition: width 0.2s;
 	padding: 1.5rem 1rem;
 	background: var(--surface);
 	border-right: 1px solid var(--border);
@@ -496,6 +500,35 @@ label.panel-row {
 
 .sidebar-brand img {
 	border-radius: 8px;
+}
+
+.sidebar-toggle {
+	margin-left: auto;
+}
+
+.layout.sidebar-collapsed .sidebar {
+	width: 68px;
+	padding-inline: 0.6rem;
+}
+
+.layout.sidebar-collapsed .sidebar-label {
+	display: none;
+}
+
+.layout.sidebar-collapsed .sidebar-brand {
+	flex-direction: column;
+	gap: 0.75rem;
+	padding: 0;
+}
+
+.layout.sidebar-collapsed .sidebar-toggle {
+	margin-left: 0;
+}
+
+.layout.sidebar-collapsed .nav a,
+.layout.sidebar-collapsed .sidebar-footer a {
+	justify-content: center;
+	padding-inline: 0;
 }
 
 .sidebar-brand small {
@@ -553,6 +586,7 @@ label.panel-row {
 	gap: 1.25rem;
 	width: 100%;
 	max-width: 820px;
+	margin-inline: auto;
 	padding: 2.5rem 2.5rem 5rem;
 }
 
@@ -869,6 +903,7 @@ details td {
 
 	.sidebar {
 		position: static;
+		width: auto;
 		height: auto;
 		border-right: 0;
 		border-bottom: 1px solid var(--border);
@@ -876,6 +911,20 @@ details td {
 
 	.sidebar-footer {
 		display: none;
+	}
+
+	/* The sidebar stacks on top here, so collapsing it makes no sense. */
+	.sidebar-toggle {
+		display: none;
+	}
+
+	.layout.sidebar-collapsed .sidebar {
+		width: auto;
+		padding-inline: 1rem;
+	}
+
+	.layout.sidebar-collapsed .sidebar-label {
+		display: revert;
 	}
 
 	.content {
