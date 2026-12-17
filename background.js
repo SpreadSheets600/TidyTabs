@@ -5,6 +5,7 @@ import { callLocal, compactTabData } from "./lib/local.js";
 import { normalizeGroups } from "./lib/groups.js";
 import { groupTabsBuiltin } from "./lib/builtin.js";
 import { embedTexts } from "./lib/embed.js";
+import { collectPageMeta, hasPageAccess } from "./lib/pagemeta.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
 
@@ -118,9 +119,12 @@ async function handleOrganizeTabs(options = {}) {
 
 			let raw;
 			if (isBuiltin) {
+				if (settings.usePageContent && (await hasPageAccess())) {
+					await collectPageMeta(tabs);
+				}
 				raw = await groupTabsBuiltin(tabs, { embed: embedTexts }).catch((error) => {
 					console.warn("Embedding model failed, using keyword grouping:", error);
-					return groupTabsBuiltin(tabs);
+					return groupTabsBuiltin(tabs).then((fallback) => ({ ...fallback, debug: { ...fallback.debug, fallbackReason: String(error) } }));
 				});
 			} else {
 				const prompt = buildPrompt(settings.promptTemplate, variables);
@@ -151,6 +155,7 @@ async function handleOrganizeTabs(options = {}) {
 				preview: true,
 				groups: enhancedGroups,
 				tabCount: tabs.length,
+				debug: response.debug,
 			};
 		}
 

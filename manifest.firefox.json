@@ -15,9 +15,15 @@
     "alarms",
     "contextMenus",
     "notifications",
+    "unlimitedStorage",
     "https://openrouter.ai/*",
     "http://localhost/*",
-    "http://127.0.0.1/*"
+    "http://127.0.0.1/*",
+    "https://huggingface.co/*",
+    "https://*.hf.co/*"
+  ],
+  "optional_permissions": [
+    "<all_urls>"
   ],
   "browser_action": {
     "default_popup": "popup.html",
