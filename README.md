@@ -33,7 +33,7 @@ Pick a provider in **Settings → Provider**.
 
 | Provider | Setup | Your tabs go to |
 | --- | --- | --- |
-| **Built-in** | None. Press **Download** in Settings once to fetch the model. | Nowhere. A small embedding model (all-mpnet-base-v2, about 110 MB) is downloaded from Hugging Face once, then runs in the browser. |
+| **Built-in** | None. Press **Download** in Settings once to fetch the model. | Nowhere. A small embedding model (all-MiniLM-L12-v2, about 34 MB) is downloaded from Hugging Face once, then runs in the browser. |
 | **Local server** | Run [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai), press **Load models**, pick one. | Your own machine. |
 | **OpenRouter** | Paste a key from [openrouter.ai/keys](https://openrouter.ai/keys). | OpenRouter and the model you choose. |
 

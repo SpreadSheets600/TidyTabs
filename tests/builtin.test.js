@@ -91,6 +91,21 @@ describe("builtin grouping", () => {
 		expect(of(1).label).toBe("Typeahead");
 	});
 
+	it("does not treat mail URLs as projects and ignores site names in titles", async () => {
+		const mail = [
+			t(1, "Inbox (3) - Gmail", "mail.google.com/mail/u/0"),
+			t(2, "Inbox (4) - Gmail", "mail.google.com/mail/u/0"),
+			t(3, "Invoice 42 - Gmail", "mail.google.com/mail/u/0"),
+		];
+		const { groups } = await groupTabsBuiltin(mail);
+		expect(groups.map((g) => g.label)).not.toContain("U");
+
+		const searches = [t(4, "rust async book - Google Search", "google.com/search"), t(5, "pasta recipe - Google Search", "google.com/search")];
+		const { groups: apart } = await groupTabsBuiltin(searches);
+		expect(apart).toHaveLength(1);
+		expect(apart[0].label).toBe("Other");
+	});
+
 	it("strips words that appear in most titles", () => {
 		const titles = ["a · me", "b · me", "c · me", "d · me", "e · me", "f"];
 		expect(stripCommonWords(titles)).toEqual(["a ·", "b ·", "c ·", "d ·", "e ·", "f"]);

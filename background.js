@@ -120,8 +120,7 @@ async function handleOrganizeTabs(options = {}) {
 			let raw;
 			if (isBuiltin) {
 				if (settings.usePageContent && (await hasPageAccess())) {
-					const pages = await collectPageMeta(tabs);
-					for (const tab of tabs) tab.meta = pages.get(tab.id);
+					await collectPageMeta(tabs);
 				}
 				raw = await groupTabsBuiltin(tabs, { embed: embedTexts }).catch((error) => {
 					console.warn("Embedding model failed, using keyword grouping:", error);
