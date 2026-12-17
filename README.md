@@ -33,13 +33,15 @@ Pick a provider in **Settings → Provider**.
 
 | Provider | Setup | Your tabs go to |
 | --- | --- | --- |
-| **Built-in** | None. Works offline. | Nowhere. A small embedding model (MiniLM, about 23 MB) ships with the extension and runs in the browser. |
+| **Built-in** | None. Press **Download** in Settings once to fetch the model. | Nowhere. A small embedding model (MiniLM, about 23 MB) is downloaded from Hugging Face once, then runs in the browser. |
 | **Local server** | Run [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai), press **Load models**, pick one. | Your own machine. |
 | **OpenRouter** | Paste a key from [openrouter.ai/keys](https://openrouter.ai/keys). | OpenRouter and the model you choose. |
 
 For Ollama, start the server with `OLLAMA_ORIGINS="chrome-extension://*" ollama serve` so the extension may connect. A 3B+ instruct model such as `qwen2.5:3b` works well.
 
-Built-in groups tabs by meaning and names each group from shared keywords or the site. It does not write labels the way a chat model does. If the model can't load, it falls back to keyword clustering.
+Built-in groups tabs by meaning and names each group from shared keywords or the site. It does not write labels the way a chat model does. Group sizes follow the tabs: a large group is only split when its tabs are loosely related. Until the model is downloaded, or if it can't load, it falls back to keyword clustering.
+
+Turn on **Read page details** in Settings to let it use each page's description, keywords and headings, which helps with tabs whose titles say little. That asks for access to the pages you have open. The details are read in your browser and are never stored or sent anywhere.
 
 ## Install
 
@@ -80,7 +82,7 @@ npm test
 npm run build    # zips for Chromium and Firefox
 ```
 
-`dev` and `build` first run `npm run assets`, which copies the ONNX runtime and downloads the MiniLM model into `public/`. That needs the network once.
+`dev` and `build` first run `npm run assets`, which copies the ONNX runtime into `public/`.
 
 The UI uses [Pico CSS](https://picocss.com) and [Lucide](https://lucide.dev) icons. The logo source is `icons/logo.svg`.
 

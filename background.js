@@ -5,6 +5,7 @@ import { callLocal, compactTabData } from "./lib/local.js";
 import { normalizeGroups } from "./lib/groups.js";
 import { groupTabsBuiltin } from "./lib/builtin.js";
 import { embedTexts } from "./lib/embed.js";
+import { collectPageMeta, hasPageAccess } from "./lib/pagemeta.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
 
@@ -118,6 +119,10 @@ async function handleOrganizeTabs(options = {}) {
 
 			let raw;
 			if (isBuiltin) {
+				if (settings.usePageContent && (await hasPageAccess())) {
+					const pages = await collectPageMeta(tabs);
+					for (const tab of tabs) tab.meta = pages.get(tab.id);
+				}
 				raw = await groupTabsBuiltin(tabs, { embed: embedTexts }).catch((error) => {
 					console.warn("Embedding model failed, using keyword grouping:", error);
 					return groupTabsBuiltin(tabs);

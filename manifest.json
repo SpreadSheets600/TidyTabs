@@ -9,12 +9,19 @@
     "storage",
     "alarms",
     "contextMenus",
-    "notifications"
+    "notifications",
+    "scripting",
+    "unlimitedStorage"
   ],
   "host_permissions": [
     "https://openrouter.ai/*",
     "http://localhost/*",
-    "http://127.0.0.1/*"
+    "http://127.0.0.1/*",
+    "https://huggingface.co/*",
+    "https://*.hf.co/*"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
   ],
   "action": {
     "default_popup": "popup.html",

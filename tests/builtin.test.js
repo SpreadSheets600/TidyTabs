@@ -25,11 +25,37 @@ describe("builtin grouping", () => {
 		expect(of(7).label).toBe("Other");
 	});
 
-	it("never exceeds 10 groups plus Other and has unique labels", async () => {
+	it("has no group cap, and every label is unique", async () => {
 		const many = Array.from({ length: 60 }, (_, i) => t(i + 1, `topic${i % 20} word${i % 20} page`, `site${i % 20}.com/x`));
 		const { groups } = await groupTabsBuiltin(many);
-		expect(groups.filter((g) => g.label !== "Other").length).toBeLessThanOrEqual(10);
+		expect(groups.filter((g) => g.label !== "Other").length).toBe(20);
 		expect(new Set(groups.map((g) => g.label)).size).toBe(groups.length);
+	});
+
+	it("keeps a big group together when it is one topic, and splits it when it is two", async () => {
+		const onTopic = Array.from({ length: 10 }, (_, i) => t(i + 1, `kubernetes cluster guide part ${i}`, "docs.example.com/k8s"));
+		expect((await groupTabsBuiltin(onTopic)).groups).toHaveLength(1);
+
+		const topics = { cat: [1, 0.2, 0.2], dog: [0.2, 1, 0.2], fox: [0.2, 0.2, 1] };
+		const embed = async (texts) => texts.map((x) => topics[Object.keys(topics).find((k) => x.includes(k))]);
+		const mixed = Object.keys(topics).flatMap((k, n) => Array.from({ length: 4 }, (_, i) => t(n * 4 + i + 1, `${k} ${i}`, `${k}${i}.com/x`)));
+		const { groups } = await groupTabsBuiltin(mixed, { embed });
+		expect(groups.map((g) => g.tabIds.length)).toEqual([4, 4, 4]);
+	});
+
+	it("uses page metadata to group tabs whose titles say nothing", async () => {
+		const page = (id, title, domain, description) => ({ ...t(id, title, `${domain}/app`), meta: { description } });
+		const withMeta = [
+			page(1, "Overview", "stripe.com", "manage payments invoices subscriptions"),
+			page(2, "Home", "chargebee.com", "billing payments invoices subscriptions"),
+			page(3, "Panel", "grafana.com", "metrics monitoring alerts observability"),
+			page(4, "Start", "datadoghq.com", "monitoring metrics alerts observability"),
+		];
+		const { groups } = await groupTabsBuiltin(withMeta);
+		const of = (id) => groups.find((g) => g.tabIds.includes(id));
+		expect(of(1)).toBe(of(2));
+		expect(of(3)).toBe(of(4));
+		expect(of(1)).not.toBe(of(3));
 	});
 
 	it("accepts a custom embedder", async () => {

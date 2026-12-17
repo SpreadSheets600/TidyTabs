@@ -2,6 +2,8 @@ import { getSettings, saveSettings, saveApiKey, isProviderConfigured, DEFAULT_LO
 import { testApiKey, getDefaultModel } from "./lib/openrouter.js";
 import { callLocal, listLocalModels, normalizeBaseUrl } from "./lib/local.js";
 import { renderIcons } from "./lib/icons.js";
+import { downloadModel, isModelDownloaded } from "./lib/embed.js";
+import { hasPageAccess, requestPageAccess } from "./lib/pagemeta.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
 
@@ -9,6 +11,11 @@ const elements = {
 	providerRadios: document.querySelectorAll('input[name="provider"]'),
 	localCard: document.getElementById("localCard"),
 	builtinCard: document.getElementById("builtinCard"),
+	modelStatus: document.getElementById("modelStatus"),
+	modelProgress: document.getElementById("modelProgress"),
+	downloadModelBtn: document.getElementById("downloadModelBtn"),
+	usePageContent: document.getElementById("usePageContent"),
+	builtinStatus: document.getElementById("builtinStatus"),
 	openrouterCard: document.getElementById("openrouterCard"),
 	localUrlInput: document.getElementById("localUrlInput"),
 	localModelInput: document.getElementById("localModelInput"),
@@ -73,6 +80,9 @@ async function init() {
 	elements.defaultScope.value = settings.scope || "current";
 	elements.defaultMode.value = settings.mode || "preview";
 
+	elements.usePageContent.checked = settings.usePageContent === true && (await hasPageAccess());
+	await refreshModelStatus();
+
 	elements.respectPinned.checked = settings.respectPinned !== false;
 	elements.respectExistingGroups.checked = settings.respectExistingGroups === true;
 
@@ -112,6 +122,38 @@ function showLocalStatus(message, type = "info") {
 async function handleProviderChange() {
 	updateProviderVisibility();
 	await saveSettings({ provider: selectedProvider() });
+}
+
+async function refreshModelStatus() {
+	const ready = await isModelDownloaded();
+	elements.modelStatus.textContent = ready ? "Downloaded and ready" : "Not downloaded yet. Until it is, grouping uses a simpler keyword method.";
+	elements.downloadModelBtn.classList.toggle("hidden", ready);
+}
+
+async function handleDownloadModel() {
+	elements.downloadModelBtn.disabled = true;
+	elements.modelProgress.classList.remove("hidden");
+	elements.modelStatus.textContent = "Downloading...";
+	try {
+		await downloadModel((percent) => {
+			elements.modelProgress.value = percent;
+		});
+		setStatus(elements.builtinStatus, "Model ready", "success");
+	} catch (error) {
+		setStatus(elements.builtinStatus, `Download failed: ${error.message}`, "error");
+	} finally {
+		elements.downloadModelBtn.disabled = false;
+		elements.modelProgress.classList.add("hidden");
+		await refreshModelStatus();
+	}
+}
+
+async function handlePageContentChange() {
+	const wanted = elements.usePageContent.checked;
+	const granted = wanted ? await requestPageAccess() : false;
+	elements.usePageContent.checked = granted;
+	await saveSettings({ usePageContent: granted });
+	if (wanted && !granted) setStatus(elements.builtinStatus, "Permission was not granted", "error");
 }
 
 async function handleSaveLocal() {
@@ -440,6 +482,8 @@ function trackActiveSection() {
 
 function attachEventListeners() {
 	for (const radio of elements.providerRadios) radio.addEventListener("change", handleProviderChange);
+	elements.downloadModelBtn.addEventListener("click", handleDownloadModel);
+	elements.usePageContent.addEventListener("change", handlePageContentChange);
 	elements.saveLocalBtn.addEventListener("click", handleSaveLocal);
 	elements.loadModelsBtn.addEventListener("click", handleLoadModels);
 	elements.testLocalBtn.addEventListener("click", handleTestLocal);

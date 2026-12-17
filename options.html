@@ -52,7 +52,7 @@
 							<input type="radio" name="provider" value="builtin" />
 							<i data-lucide="shield-check"></i>
 							<strong>Built-in</strong>
-							<small>Runs in the browser. Offline, no setup.</small>
+							<small>Runs in the browser. One small model download.</small>
 						</label>
 						<label class="provider-option">
 							<input type="radio" name="provider" value="local" />
@@ -142,9 +142,27 @@
 						<span class="icon-tile"><i data-lucide="shield-check"></i></span>
 						<div>
 							<h2>Built-in model</h2>
-							<p>A small embedding model (MiniLM, about 23 MB) ships with the extension and groups tabs by meaning. Nothing to set up and nothing leaves the browser.</p>
+							<p>A small embedding model (about 23 MB) groups tabs by meaning. It runs in your browser and your tabs never leave it.</p>
 						</div>
 					</header>
+					<div class="row">
+						<span class="row-icon"><i data-lucide="download"></i></span>
+						<div class="row-text">
+							<p>Model</p>
+							<small id="modelStatus">Checking...</small>
+							<progress id="modelProgress" class="hidden" max="100" value="0"></progress>
+						</div>
+						<button id="downloadModelBtn" class="primary"><i data-lucide="download"></i> Download</button>
+					</div>
+					<label class="row" for="usePageContent">
+						<span class="row-icon"><i data-lucide="file-text"></i></span>
+						<div class="row-text">
+							<p>Read page details</p>
+							<small>Uses each page's description and keywords for better groups. Needs access to the pages you have open; nothing is stored or sent anywhere.</small>
+						</div>
+						<input type="checkbox" role="switch" id="usePageContent" />
+					</label>
+					<div id="builtinStatus" class="notice status hidden" role="status"></div>
 				</section>
 
 				<section class="card" id="defaults">
