@@ -56,6 +56,16 @@ describe("builtin grouping", () => {
 		expect(strict.groups.map((g) => g.label)).toEqual(["Other"]);
 	});
 
+	it("nudges tabs that were opened from each other or sit side by side closer together", async () => {
+		const pair = (extra) => [
+			{ ...t(1, "alpha", "one.com/a"), windowId: 1, index: 0, ...extra },
+			{ ...t(2, "omega", "two.com/b"), windowId: 1, index: extra ? 1 : 5 },
+		];
+		const base = (await groupTabsBuiltin(pair())).debug.tabs[0].nearest.similarity;
+		const related = (await groupTabsBuiltin(pair({ openerTabId: 2 }))).debug.tabs[0].nearest.similarity;
+		expect(related).toBeGreaterThan(base);
+	});
+
 	it("uses page metadata to group tabs whose titles say nothing", async () => {
 		const page = (id, title, domain, description) => ({ ...t(id, title, `${domain}/app`), meta: { description } });
 		const withMeta = [
