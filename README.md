@@ -41,7 +41,7 @@ For Ollama, start the server with `OLLAMA_ORIGINS="chrome-extension://*" ollama 
 
 Built-in groups tabs by meaning and names each group from shared keywords or the site. It does not write labels the way a chat model does. Group sizes follow the tabs: a large group is only split when its tabs are loosely related. **Settings → Debug** shows what it read from your tabs and why it grouped them as it did. Until the model is downloaded, or if it can't load, it falls back to keyword clustering.
 
-Turn on **Read page details** in Settings to let it use each page's description, keywords and headings, which helps with tabs whose titles say little. That asks for access to the pages you have open. The details are read in your browser and are never stored or sent anywhere.
+Turn on **Read page details** in Settings to let it use each page's description, keywords and headings, which helps with tabs whose titles say little. That asks for access to the pages you have open. The details are read in your browser and never sent anywhere. Short summaries of the pages you visit (not private windows) are kept in the extension's local storage so unloaded tabs can still be grouped, and are deleted when you turn the setting off.
 
 ## Install
 

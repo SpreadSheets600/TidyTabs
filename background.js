@@ -5,7 +5,7 @@ import { callLocal, compactTabData } from "./lib/local.js";
 import { normalizeGroups } from "./lib/groups.js";
 import { groupTabsBuiltin } from "./lib/builtin.js";
 import { embedTexts } from "./lib/embed.js";
-import { collectPageMeta, hasPageAccess } from "./lib/pagemeta.js";
+import { collectPageMeta, hasPageAccess, rememberPage } from "./lib/pagemeta.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
 
@@ -351,6 +351,14 @@ browserAPI.runtime.onInstalled.addListener(async () => {
 	}
 
 	await ensureContextMenu();
+});
+
+browserAPI.tabs.onUpdated.addListener(async (tabId, change, tab) => {
+	if (change.status !== "complete") return;
+	const settings = await getSettings();
+	if (settings.provider === "builtin" && settings.usePageContent && (await hasPageAccess())) {
+		await rememberPage(tab);
+	}
 });
 
 browserAPI.runtime.onMessage.addListener((message, sender, sendResponse) => {

@@ -3,7 +3,7 @@ import { testApiKey, getDefaultModel } from "./lib/openrouter.js";
 import { callLocal, listLocalModels, normalizeBaseUrl } from "./lib/local.js";
 import { renderIcons } from "./lib/icons.js";
 import { MODEL, downloadModel, isModelDownloaded } from "./lib/embed.js";
-import { hasPageAccess, requestPageAccess } from "./lib/pagemeta.js";
+import { clearPageCache, hasPageAccess, requestPageAccess } from "./lib/pagemeta.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
 
@@ -171,6 +171,7 @@ async function handlePageContentChange() {
 	const granted = wanted ? await requestPageAccess() : false;
 	elements.usePageContent.checked = granted;
 	await saveSettings({ usePageContent: granted });
+	if (!granted) await clearPageCache();
 	if (wanted && !granted) setStatus(elements.builtinStatus, "Permission was not granted", "error");
 }
 
