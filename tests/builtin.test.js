@@ -43,6 +43,19 @@ describe("builtin grouping", () => {
 		expect(groups.map((g) => g.tabIds.length)).toEqual([4, 4, 4]);
 	});
 
+	it("honours the smallest and largest group size", async () => {
+		const same = Array.from({ length: 12 }, (_, i) => t(i + 1, `kubernetes cluster guide part ${i}`, "docs.example.com/k8s"));
+		const { groups } = await groupTabsBuiltin(same, { maxSize: 5 });
+		expect(groups.every((g) => g.tabIds.length <= 5)).toBe(true);
+		expect(groups.flatMap((g) => g.tabIds).sort((a, b) => a - b)).toEqual(same.map((x) => x.id));
+
+		const pair = await groupTabsBuiltin(tabs, { minSize: 3 });
+		expect(pair.groups.find((g) => g.tabIds.includes(5)).label).toBe("Other");
+		expect(pair.groups.find((g) => g.tabIds.includes(1)).tabIds).toEqual(expect.arrayContaining([1, 2, 3]));
+		const strict = await groupTabsBuiltin(tabs, { minSize: 4 });
+		expect(strict.groups.map((g) => g.label)).toEqual(["Other"]);
+	});
+
 	it("uses page metadata to group tabs whose titles say nothing", async () => {
 		const page = (id, title, domain, description) => ({ ...t(id, title, `${domain}/app`), meta: { description } });
 		const withMeta = [
