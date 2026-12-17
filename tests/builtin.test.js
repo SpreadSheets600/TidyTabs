@@ -84,6 +84,20 @@ describe("builtin grouping", () => {
 		expect((await groupTabsBuiltin(same.slice(0, 5), { embed })).debug.mergeThreshold).toBe(0.25);
 	});
 
+	it("adds a new tab to an existing group that fits it and keeps the group's name", async () => {
+		const existing = [{ groupId: 7, label: "Trip", tabs: [{ ...t(5, "Goa beach resorts", "booking.com/goa"), windowId: 1 }, { ...t(6, "Goa beach shacks resorts", "tripadvisor.in/goa"), windowId: 1 }] }];
+		const fresh = [
+			{ ...t(10, "Goa beach resorts deals", "lonelyplanet.com/goa"), windowId: 1 },
+			{ ...t(11, "Quarterly tax filing guide", "irs.gov/forms"), windowId: 1 },
+			{ ...t(12, "Goa food guide", "lonelyplanet.com/goa-food"), windowId: 2 },
+		];
+		const { groups, debug } = await groupTabsBuiltin(fresh, { existing });
+		const trip = groups.find((g) => g.groupId === 7);
+		expect(trip).toEqual({ label: "Trip", groupId: 7, tabIds: [10] });
+		expect(groups.flatMap((g) => g.tabIds).sort((a, b) => a - b)).toEqual([10, 11, 12]);
+		expect(debug.tabs.map((x) => x.id)).toEqual([10, 11, 12]);
+	});
+
 	it("uses page metadata to group tabs whose titles say nothing", async () => {
 		const page = (id, title, domain, description) => ({ ...t(id, title, `${domain}/app`), meta: { description } });
 		const withMeta = [

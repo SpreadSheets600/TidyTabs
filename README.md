@@ -24,7 +24,7 @@
 - Groups the tabs in this window, or every window, by what you are working on.
 - Shows the suggested groups first, so you can apply them or try again.
 - Runs on a schedule if you want it to, and from the right-click menu.
-- Leaves pinned tabs and existing groups alone when you ask it to.
+- Leaves pinned tabs and existing groups alone when you ask it to. With Built-in, new tabs can join a named group they fit.
 - Lets you edit the prompt and save variations of it.
 
 ## Choose where the model runs
