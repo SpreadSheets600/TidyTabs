@@ -66,10 +66,18 @@ Firefox: load the Firefox zip from `about:debugging` → **This Firefox** → **
 
 ## Screenshots
 
-<p>
-  <img src=".github/screenshots/image-1.png" alt="Popup" width="300" />
-  <img src=".github/screenshots/image-2.png" alt="Settings" width="520" />
-</p>
+<table>
+  <tr>
+    <td align="center">
+      <strong>Popup</strong><br />
+      <img src=".github/screenshots/image-1.png" alt="Popup" width="300" />
+    </td>
+    <td align="center">
+      <strong>Settings</strong><br />
+      <img src=".github/screenshots/image-2.png" alt="Settings" width="520" />
+    </td>
+  </tr>
+</table>
 
 ## Develop
 
