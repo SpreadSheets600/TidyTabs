@@ -1,4 +1,4 @@
-import { collectTabMetadata, getUniqueDomains, applyTabGroups, clearTabGroups, getCurrentWindowId } from "./lib/tabs.js";
+import { collectTabMetadata, collectExistingGroups, getUniqueDomains, applyTabGroups, clearTabGroups, getCurrentWindowId } from "./lib/tabs.js";
 import { getSettings, saveSettings, addToHistory, isProviderConfigured } from "./lib/storage.js";
 import { buildPrompt, callOpenRouter } from "./lib/openrouter.js";
 import { callLocal, compactTabData } from "./lib/local.js";
@@ -119,13 +119,14 @@ async function handleOrganizeTabs(options = {}) {
 
 			let raw;
 			if (isBuiltin) {
-				const groupSize = { minSize: settings.minGroupSize, maxSize: settings.maxGroupSize };
+				const groupOptions = { minSize: settings.minGroupSize, maxSize: settings.maxGroupSize };
+				if (settings.respectExistingGroups) groupOptions.existing = await collectExistingGroups(scope);
 				if (settings.usePageContent && (await hasPageAccess())) {
-					await collectPageMeta(tabs);
+					await collectPageMeta([...tabs, ...(groupOptions.existing || []).flatMap((g) => g.tabs)]);
 				}
-				raw = await groupTabsBuiltin(tabs, { embed: embedTexts, ...groupSize }).catch((error) => {
+				raw = await groupTabsBuiltin(tabs, { embed: embedTexts, ...groupOptions }).catch((error) => {
 					console.warn("Embedding model failed, using keyword grouping:", error);
-					return groupTabsBuiltin(tabs, groupSize).then((fallback) => ({ ...fallback, debug: { ...fallback.debug, fallbackReason: String(error) } }));
+					return groupTabsBuiltin(tabs, groupOptions).then((fallback) => ({ ...fallback, debug: { ...fallback.debug, fallbackReason: String(error) } }));
 				});
 			} else {
 				const prompt = buildPrompt(settings.promptTemplate, variables);
