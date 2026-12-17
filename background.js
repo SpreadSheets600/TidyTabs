@@ -119,12 +119,13 @@ async function handleOrganizeTabs(options = {}) {
 
 			let raw;
 			if (isBuiltin) {
+				const groupSize = { minSize: settings.minGroupSize, maxSize: settings.maxGroupSize };
 				if (settings.usePageContent && (await hasPageAccess())) {
 					await collectPageMeta(tabs);
 				}
-				raw = await groupTabsBuiltin(tabs, { embed: embedTexts }).catch((error) => {
+				raw = await groupTabsBuiltin(tabs, { embed: embedTexts, ...groupSize }).catch((error) => {
 					console.warn("Embedding model failed, using keyword grouping:", error);
-					return groupTabsBuiltin(tabs).then((fallback) => ({ ...fallback, debug: { ...fallback.debug, fallbackReason: String(error) } }));
+					return groupTabsBuiltin(tabs, groupSize).then((fallback) => ({ ...fallback, debug: { ...fallback.debug, fallbackReason: String(error) } }));
 				});
 			} else {
 				const prompt = buildPrompt(settings.promptTemplate, variables);

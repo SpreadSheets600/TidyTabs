@@ -15,6 +15,8 @@ const elements = {
 	modelProgress: document.getElementById("modelProgress"),
 	downloadModelBtn: document.getElementById("downloadModelBtn"),
 	usePageContent: document.getElementById("usePageContent"),
+	minGroupSize: document.getElementById("minGroupSize"),
+	maxGroupSize: document.getElementById("maxGroupSize"),
 	builtinStatus: document.getElementById("builtinStatus"),
 	openrouterCard: document.getElementById("openrouterCard"),
 	localUrlInput: document.getElementById("localUrlInput"),
@@ -85,6 +87,8 @@ async function init() {
 	elements.defaultMode.value = settings.mode || "preview";
 
 	elements.usePageContent.checked = settings.usePageContent === true && (await hasPageAccess());
+	elements.minGroupSize.value = settings.minGroupSize;
+	elements.maxGroupSize.value = settings.maxGroupSize;
 	await refreshModelStatus();
 
 	elements.respectPinned.checked = settings.respectPinned !== false;
@@ -150,6 +154,16 @@ async function handleDownloadModel() {
 		elements.modelProgress.classList.add("hidden");
 		await refreshModelStatus();
 	}
+}
+
+async function handleGroupSizeChange() {
+	const min = Math.max(1, parseInt(elements.minGroupSize.value, 10) || 2);
+	const max = Math.max(0, parseInt(elements.maxGroupSize.value, 10) || 0);
+	// A limit below the minimum would leave no valid group size.
+	const fixedMax = max > 0 && max < min ? min : max;
+	elements.minGroupSize.value = min;
+	elements.maxGroupSize.value = fixedMax;
+	await saveSettings({ minGroupSize: min, maxGroupSize: fixedMax });
 }
 
 async function handlePageContentChange() {
@@ -521,6 +535,8 @@ function attachEventListeners() {
 	elements.copyDebugBtn.addEventListener("click", handleCopyDebug);
 	elements.downloadModelBtn.addEventListener("click", handleDownloadModel);
 	elements.usePageContent.addEventListener("change", handlePageContentChange);
+	elements.minGroupSize.addEventListener("change", handleGroupSizeChange);
+	elements.maxGroupSize.addEventListener("change", handleGroupSizeChange);
 	elements.saveLocalBtn.addEventListener("click", handleSaveLocal);
 	elements.loadModelsBtn.addEventListener("click", handleLoadModels);
 	elements.testLocalBtn.addEventListener("click", handleTestLocal);

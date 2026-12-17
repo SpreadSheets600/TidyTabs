@@ -163,6 +163,22 @@
 						</div>
 						<input type="checkbox" role="switch" id="usePageContent" />
 					</label>
+					<div class="row">
+						<span class="row-icon"><i data-lucide="layers"></i></span>
+						<div class="row-text">
+							<p>Smallest group</p>
+							<small>Tabs with fewer close matches than this go to Other</small>
+						</div>
+						<input type="number" id="minGroupSize" min="1" max="50" />
+					</div>
+					<div class="row">
+						<span class="row-icon"><i data-lucide="layout-grid"></i></span>
+						<div class="row-text">
+							<p>Largest group</p>
+							<small>0 means no limit; bigger groups are split up</small>
+						</div>
+						<input type="number" id="maxGroupSize" min="0" max="100" />
+					</div>
 					<div id="builtinStatus" class="notice status hidden" role="status"></div>
 				</section>
 
