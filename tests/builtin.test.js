@@ -77,6 +77,13 @@ describe("builtin grouping", () => {
 		expect(full.groups.find((g) => g.tabIds.includes(3)).label).toBe("Other");
 	});
 
+	it("sets the merge threshold from how alike the tabs are, within limits", async () => {
+		const same = Array.from({ length: 12 }, (_, i) => t(i + 1, `title${i}`, `site${i}.com`));
+		const embed = async (texts) => texts.map(() => [1, 0]);
+		expect((await groupTabsBuiltin(same, { embed })).debug.mergeThreshold).toBe(0.35);
+		expect((await groupTabsBuiltin(same.slice(0, 5), { embed })).debug.mergeThreshold).toBe(0.25);
+	});
+
 	it("uses page metadata to group tabs whose titles say nothing", async () => {
 		const page = (id, title, domain, description) => ({ ...t(id, title, `${domain}/app`), meta: { description } });
 		const withMeta = [
