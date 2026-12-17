@@ -33,13 +33,13 @@ Pick a provider in **Settings → Provider**.
 
 | Provider | Setup | Your tabs go to |
 | --- | --- | --- |
-| **Built-in** | None. Press **Download** in Settings once to fetch the model. | Nowhere. A small embedding model (MiniLM, about 23 MB) is downloaded from Hugging Face once, then runs in the browser. |
+| **Built-in** | None. Press **Download** in Settings once to fetch the model. | Nowhere. A small embedding model (all-mpnet-base-v2, about 110 MB) is downloaded from Hugging Face once, then runs in the browser. |
 | **Local server** | Run [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai), press **Load models**, pick one. | Your own machine. |
 | **OpenRouter** | Paste a key from [openrouter.ai/keys](https://openrouter.ai/keys). | OpenRouter and the model you choose. |
 
 For Ollama, start the server with `OLLAMA_ORIGINS="chrome-extension://*" ollama serve` so the extension may connect. A 3B+ instruct model such as `qwen2.5:3b` works well.
 
-Built-in groups tabs by meaning and names each group from shared keywords or the site. It does not write labels the way a chat model does. Group sizes follow the tabs: a large group is only split when its tabs are loosely related. Until the model is downloaded, or if it can't load, it falls back to keyword clustering.
+Built-in groups tabs by meaning and names each group from shared keywords or the site. It does not write labels the way a chat model does. Group sizes follow the tabs: a large group is only split when its tabs are loosely related. **Settings → Debug** shows what it read from your tabs and why it grouped them as it did. Until the model is downloaded, or if it can't load, it falls back to keyword clustering.
 
 Turn on **Read page details** in Settings to let it use each page's description, keywords and headings, which helps with tabs whose titles say little. That asks for access to the pages you have open. The details are read in your browser and are never stored or sent anywhere.
 

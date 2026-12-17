@@ -2,7 +2,7 @@ import { getSettings, saveSettings, saveApiKey, isProviderConfigured, DEFAULT_LO
 import { testApiKey, getDefaultModel } from "./lib/openrouter.js";
 import { callLocal, listLocalModels, normalizeBaseUrl } from "./lib/local.js";
 import { renderIcons } from "./lib/icons.js";
-import { downloadModel, isModelDownloaded } from "./lib/embed.js";
+import { MODEL, downloadModel, isModelDownloaded } from "./lib/embed.js";
 import { hasPageAccess, requestPageAccess } from "./lib/pagemeta.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
@@ -56,6 +56,10 @@ const elements = {
 
 	savePresetBtn: document.getElementById("savePresetBtn"),
 	presetsList: document.getElementById("presetsList"),
+
+	runDebugBtn: document.getElementById("runDebugBtn"),
+	copyDebugBtn: document.getElementById("copyDebugBtn"),
+	debugOutput: document.getElementById("debugOutput"),
 
 	historyList: document.getElementById("historyList"),
 	clearHistoryBtn: document.getElementById("clearHistoryBtn"),
@@ -154,6 +158,37 @@ async function handlePageContentChange() {
 	elements.usePageContent.checked = granted;
 	await saveSettings({ usePageContent: granted });
 	if (wanted && !granted) setStatus(elements.builtinStatus, "Permission was not granted", "error");
+}
+
+async function handleRunDebug() {
+	elements.debugOutput.value = "Running...";
+	const response = await browserAPI.runtime.sendMessage({ action: "organizeTabs", mode: "preview", forceRefresh: true });
+	if (!response?.success) {
+		elements.debugOutput.value = `Failed: ${response?.error || "no response"}`;
+		return;
+	}
+	if (!response.debug) {
+		elements.debugOutput.value = "No report: choose Built-in as the provider, then run again.";
+		return;
+	}
+	const report = {
+		version: browserAPI.runtime.getManifest().version,
+		model: MODEL,
+		modelDownloaded: await isModelDownloaded(),
+		pageAccessGranted: await hasPageAccess(),
+		pageDetailsEnabled: elements.usePageContent.checked,
+		...response.debug,
+	};
+	elements.debugOutput.value = JSON.stringify(report, null, 2);
+}
+
+async function handleCopyDebug() {
+	await navigator.clipboard.writeText(elements.debugOutput.value);
+	elements.copyDebugBtn.textContent = "Copied";
+	setTimeout(() => {
+		elements.copyDebugBtn.innerHTML = '<i data-lucide="copy"></i> Copy report';
+		renderIcons();
+	}, 1500);
 }
 
 async function handleSaveLocal() {
@@ -482,6 +517,8 @@ function trackActiveSection() {
 
 function attachEventListeners() {
 	for (const radio of elements.providerRadios) radio.addEventListener("change", handleProviderChange);
+	elements.runDebugBtn.addEventListener("click", handleRunDebug);
+	elements.copyDebugBtn.addEventListener("click", handleCopyDebug);
 	elements.downloadModelBtn.addEventListener("click", handleDownloadModel);
 	elements.usePageContent.addEventListener("change", handlePageContentChange);
 	elements.saveLocalBtn.addEventListener("click", handleSaveLocal);

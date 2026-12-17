@@ -25,6 +25,7 @@
 						<li><a href="#prompt"><i data-lucide="text-cursor-input"></i> Prompt</a></li>
 						<li><a href="#presets"><i data-lucide="bookmark"></i> Saved prompts</a></li>
 						<li><a href="#history"><i data-lucide="rotate-ccw-clock"></i> History</a></li>
+						<li><a href="#debug"><i data-lucide="bug"></i> Debug</a></li>
 					</ul>
 				</nav>
 				<div class="sidebar-footer">
@@ -142,7 +143,7 @@
 						<span class="icon-tile"><i data-lucide="shield-check"></i></span>
 						<div>
 							<h2>Built-in model</h2>
-							<p>A small embedding model (about 23 MB) groups tabs by meaning. It runs in your browser and your tabs never leave it.</p>
+							<p>A small embedding model (about 110 MB, downloaded once) groups tabs by meaning. It runs in your browser and your tabs never leave it.</p>
 						</div>
 					</header>
 					<div class="row">
@@ -319,6 +320,20 @@
 						<button id="clearHistoryBtn" class="ghost header-action"><i data-lucide="trash"></i> Clear</button>
 					</header>
 					<ul id="historyList" class="item-list"></ul>
+				</section>
+				<section class="card" id="debug">
+					<header class="card-header">
+						<span class="icon-tile"><i data-lucide="bug"></i></span>
+						<div>
+							<h2>Debug</h2>
+							<p>Shows what the built-in grouper reads from your open tabs and why it grouped them as it did. It does not change your tabs. The report includes their titles and addresses, so check it before sharing.</p>
+						</div>
+					</header>
+					<textarea id="debugOutput" rows="12" readonly placeholder="Press Run to build a report"></textarea>
+					<footer class="card-footer">
+						<button id="runDebugBtn" class="ghost"><i data-lucide="play"></i> Run on my tabs</button>
+						<button id="copyDebugBtn" class="primary"><i data-lucide="copy"></i> Copy report</button>
+					</footer>
 				</section>
 			</main>
 		</div>

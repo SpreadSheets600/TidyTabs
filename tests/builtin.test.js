@@ -58,6 +58,14 @@ describe("builtin grouping", () => {
 		expect(of(1)).not.toBe(of(3));
 	});
 
+	it("names a group after the phrase its titles share and explains itself in debug", async () => {
+		const { groups, debug } = await groupTabsBuiltin(tabs);
+		expect(groups.find((g) => g.tabIds.includes(5)).label).toBe("Goa");
+		const goa = debug.groups.find((g) => g.tabIds.includes(5));
+		expect(goa.labelSource).toBe("shared phrase");
+		expect(debug.tabs).toHaveLength(tabs.length);
+	});
+
 	it("accepts a custom embedder", async () => {
 		const embed = async (texts) => texts.map((x) => (/goa/i.test(x) ? [1, 0] : [0, 1]));
 		const { groups } = await groupTabsBuiltin(tabs, { embed });

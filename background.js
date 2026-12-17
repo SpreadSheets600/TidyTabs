@@ -125,7 +125,7 @@ async function handleOrganizeTabs(options = {}) {
 				}
 				raw = await groupTabsBuiltin(tabs, { embed: embedTexts }).catch((error) => {
 					console.warn("Embedding model failed, using keyword grouping:", error);
-					return groupTabsBuiltin(tabs);
+					return groupTabsBuiltin(tabs).then((fallback) => ({ ...fallback, debug: { ...fallback.debug, fallbackReason: String(error) } }));
 				});
 			} else {
 				const prompt = buildPrompt(settings.promptTemplate, variables);
@@ -156,6 +156,7 @@ async function handleOrganizeTabs(options = {}) {
 				preview: true,
 				groups: enhancedGroups,
 				tabCount: tabs.length,
+				debug: response.debug,
 			};
 		}
 
