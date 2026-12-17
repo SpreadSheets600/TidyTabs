@@ -28,6 +28,7 @@ const elements = {
 	// Actions
 	organizeBtn: document.getElementById("organizeBtn"),
 	clearBtn: document.getElementById("clearBtn"),
+	duplicatesBtn: document.getElementById("duplicatesBtn"),
 	settingsBtn: document.getElementById("settingsBtn"),
 
 	// Preview
@@ -255,6 +256,23 @@ async function handleClear() {
 	}
 }
 
+async function handleDuplicates() {
+	try {
+		const scope = currentSettings.scope;
+		const { count } = await browserAPI.runtime.sendMessage({ action: "findDuplicates", scope });
+		if (count === 0) {
+			showSuccess("No duplicate tabs");
+			return;
+		}
+		if (!confirm(`Close ${count} duplicate ${count === 1 ? "tab" : "tabs"}? One copy of each stays open.`)) return;
+		await browserAPI.runtime.sendMessage({ action: "closeDuplicates", scope });
+		showSuccess(`Closed ${count} duplicate ${count === 1 ? "tab" : "tabs"}`);
+		await updateStats();
+	} catch (error) {
+		showError(error.message || "Failed to close duplicates");
+	}
+}
+
 function hidePreview() {
 	elements.previewSection.classList.add("hidden");
 	previewGroups = null;
@@ -358,6 +376,7 @@ function attachEventListeners() {
 	// Action buttons
 	elements.organizeBtn.addEventListener("click", handleOrganize);
 	elements.clearBtn.addEventListener("click", handleClear);
+	elements.duplicatesBtn.addEventListener("click", handleDuplicates);
 	elements.settingsBtn.addEventListener("click", () => browserAPI.runtime.openOptionsPage());
 
 	// Preview actions

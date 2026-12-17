@@ -16,3 +16,26 @@ describe("applyTabGroups", () => {
 		expect(result).toMatchObject({ success: true, groupsCreated: 1, tabsGrouped: 3 });
 	});
 });
+
+describe("findDuplicateTabs", () => {
+	it("keeps the pinned, then active, then leftmost copy and never closes pinned or active tabs", async () => {
+		const tab = (id, url, extra = {}) => ({ id, url, index: id, pinned: false, active: false, ...extra });
+		globalThis.chrome = {
+			tabs: {
+				query: async () => [
+					tab(1, "https://a.com/"),
+					tab(2, "https://a.com/", { active: true }),
+					tab(3, "https://a.com/"),
+					tab(4, "https://b.com/"),
+					tab(5, "https://b.com/", { pinned: true }),
+					tab(6, "https://b.com/"),
+					tab(7, "chrome://newtab"),
+					tab(8, "chrome://newtab"),
+				],
+			},
+		};
+		jest.resetModules();
+		const { findDuplicateTabs } = await import("../lib/tabs.js");
+		expect((await findDuplicateTabs()).sort()).toEqual([1, 3, 4, 6]);
+	});
+});

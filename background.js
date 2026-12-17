@@ -1,4 +1,4 @@
-import { collectTabMetadata, collectExistingGroups, getUniqueDomains, applyTabGroups, clearTabGroups, getCurrentWindowId } from "./lib/tabs.js";
+import { collectTabMetadata, collectExistingGroups, getUniqueDomains, applyTabGroups, clearTabGroups, getCurrentWindowId, findDuplicateTabs } from "./lib/tabs.js";
 import { getSettings, saveSettings, addToHistory, isProviderConfigured } from "./lib/storage.js";
 import { buildPrompt, callOpenRouter } from "./lib/openrouter.js";
 import { callLocal, compactTabData } from "./lib/local.js";
@@ -219,6 +219,13 @@ async function handleApplyGroups(groups) {
 	}
 }
 
+async function handleDuplicates(options, close) {
+	const settings = await getSettings();
+	const ids = await findDuplicateTabs(options.scope || settings.scope);
+	if (close && ids.length > 0) await browserAPI.tabs.remove(ids);
+	return { success: true, count: ids.length };
+}
+
 async function handleClearGroups(options = {}) {
 	const settings = await getSettings();
 	const scope = options.scope || settings.scope;
@@ -376,6 +383,12 @@ browserAPI.runtime.onMessage.addListener((message, sender, sendResponse) => {
 			break;
 		case "clearGroups":
 			handler = handleClearGroups(options);
+			break;
+		case "findDuplicates":
+			handler = handleDuplicates(options, false);
+			break;
+		case "closeDuplicates":
+			handler = handleDuplicates(options, true);
 			break;
 		case "getStats":
 			handler = handleGetStats();
