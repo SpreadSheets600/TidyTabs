@@ -66,6 +66,17 @@ describe("builtin grouping", () => {
 		expect(related).toBeGreaterThan(base);
 	});
 
+	it("attaches a leftover tab to a group it nearly matches, unless the group is full", async () => {
+		const vectors = { alpha: [1, 0], beta: [1, 0], gamma: [0.32, 0.947] };
+		const embed = async (texts) => texts.map((x) => vectors[x]);
+		const near = [t(1, "alpha", "a.com"), t(2, "beta", "b.com"), t(3, "gamma", "c.com")];
+		const joined = await groupTabsBuiltin(near, { embed });
+		expect(joined.groups).toHaveLength(1);
+		expect(joined.groups[0].tabIds).toHaveLength(3);
+		const full = await groupTabsBuiltin(near, { embed, maxSize: 2 });
+		expect(full.groups.find((g) => g.tabIds.includes(3)).label).toBe("Other");
+	});
+
 	it("uses page metadata to group tabs whose titles say nothing", async () => {
 		const page = (id, title, domain, description) => ({ ...t(id, title, `${domain}/app`), meta: { description } });
 		const withMeta = [
