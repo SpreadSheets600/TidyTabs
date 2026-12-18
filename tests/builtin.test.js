@@ -207,6 +207,23 @@ describe("builtin grouping", () => {
 		expect(of(1)).not.toBe(of(4));
 	});
 
+	it("names a repeated label after its site, and matches phrases by word root", async () => {
+		const embed = async (texts) => texts.map((x) => (/organiz/i.test(x) ? [1, 0] : [0, 1]));
+		const { groups } = await groupTabsBuiltin(
+			[
+				t(1, "AI Tab Organizer for Chrome", "a.com/x"),
+				t(2, "Tab organization made simple", "b.com/y"),
+				t(3, "Weekly reading list", "c.com/z"),
+				t(4, "Weekly cooking list", "d.com/w"),
+			],
+			{ embed },
+		);
+		expect(groups.find((g) => g.tabIds.includes(1)).label).toBe("Tab Organizer");
+		const twins = [t(1, "Week 5", "drive.google.com/a"), t(2, "Week 7", "drive.google.com/b"), t(3, "Week 5 (b)", "mit.edu/a"), t(4, "Week 7 (b)", "mit.edu/b")];
+		const dup = await groupTabsBuiltin(twins, { embed: async (texts) => texts.map((x) => (/\(b\)/.test(x) ? [0, 1] : [1, 0])) });
+		expect(dup.groups.map((g) => g.label).sort()).toEqual(["Week", "Week (Mit)"]);
+	});
+
 	it("keeps a template word when removing it would leave only numbers", async () => {
 		const drive = (id, n) => ({ ...t(id, `Week ${n}.pdf - Google Drive`, `drive.google.com/file/d/id${n}/view`) });
 		const { groups } = await groupTabsBuiltin([drive(1, 5), drive(2, 7), drive(3, 8)]);
