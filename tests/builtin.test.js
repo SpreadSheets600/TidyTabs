@@ -174,6 +174,35 @@ describe("builtin grouping", () => {
 		expect(apart[0].label).toBe("Other");
 	});
 
+	it("names local files by their file name, not their folder", async () => {
+		const file = (id, name) => ({ id, title: `file:///C:/Users/ME/Downloads/${name}`, url: `file:///C:/Users/ME/Downloads/${name}`, domain: "" });
+		const { groups, debug } = await groupTabsBuiltin([file(1, "Cooking_Pasta_Recipes.pdf"), file(2, "Cooking_Pasta_Sauce.pdf")]);
+		expect(groups.map((g) => g.label)).toEqual(["Cooking Pasta"]);
+		expect(JSON.stringify(debug.groups)).not.toMatch(/Users|Downloads/i);
+	});
+
+	it("drops words shared by every title on a site so subjects decide the group", async () => {
+		const quiz = (id, subject) => t(id, `${subject} Quiz 2 PYQ Practice — Study Hub`, `hub.example.app/exams/${subject.toLowerCase()}-quiz2.html`);
+		const mixed = [quiz(1, "Software Testing"), quiz(2, "Deep Learning"), quiz(3, "Cooking Pasta"), t(4, "Software Testing video lecture", "youtube.com/watch"), t(5, "Deep Learning video lecture", "youtube.com/watch2")];
+		const { groups } = await groupTabsBuiltin(mixed, { embed: async (texts) => texts.map((x) => [/software/i.test(x) ? 1 : 0, /learning/i.test(x) ? 1 : 0, /pasta/i.test(x) ? 1 : 0]) });
+		const of = (id) => groups.find((g) => g.tabIds.includes(id));
+		expect(of(1)).toBe(of(4));
+		expect(of(2)).toBe(of(5));
+		expect(of(1)).not.toBe(of(2));
+	});
+
+	it("keeps a template word when removing it would leave only numbers", async () => {
+		const drive = (id, n) => ({ ...t(id, `Week ${n}.pdf - Google Drive`, `drive.google.com/file/d/id${n}/view`) });
+		const { groups } = await groupTabsBuiltin([drive(1, 5), drive(2, 7), drive(3, 8)]);
+		expect(groups.map((g) => g.label)).toEqual(["Week"]);
+	});
+
+	it("counts a tab open twice once when naming a group", async () => {
+		const repo = (id, title) => t(id, title, "github.com/x/tool");
+		const { debug } = await groupTabsBuiltin([repo(1, "Hundreds of Chrome tabs"), { ...repo(2, "Hundreds of Chrome tabs") }, t(3, "Hundreds of tabs sorter", "github.com/y/sorter")]);
+		expect(debug.groups.flatMap((g) => g.labelCandidates.map((c) => c.text))).not.toContain("hundreds of Chrome");
+	});
+
 	it("strips words that appear in most titles", () => {
 		const titles = ["a · me", "b · me", "c · me", "d · me", "e · me", "f"];
 		expect(stripCommonWords(titles)).toEqual(["a ·", "b ·", "c ·", "d ·", "e ·", "f"]);
