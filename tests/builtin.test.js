@@ -191,6 +191,22 @@ describe("builtin grouping", () => {
 		expect(of(1)).not.toBe(of(2));
 	});
 
+	it("splits a cluster of two subjects that embeddings score as near-identical", async () => {
+		const subject = (id, title, site) => t(id, title, `${site}.com/p${id}`);
+		const mixed = [
+			subject(1, "Software Testing basics", "a"),
+			subject(2, "Software Testing tools", "b"),
+			subject(3, "Software Testing exam notes", "c"),
+			subject(4, "Software Engineering lectures", "d"),
+			subject(5, "Software Engineering exam notes", "e"),
+		];
+		const { groups } = await groupTabsBuiltin(mixed, { embed: async (texts) => texts.map(() => [1, 0]) });
+		const of = (id) => groups.find((g) => g.tabIds.includes(id));
+		expect(of(1)).toBe(of(3));
+		expect(of(4)).toBe(of(5));
+		expect(of(1)).not.toBe(of(4));
+	});
+
 	it("keeps a template word when removing it would leave only numbers", async () => {
 		const drive = (id, n) => ({ ...t(id, `Week ${n}.pdf - Google Drive`, `drive.google.com/file/d/id${n}/view`) });
 		const { groups } = await groupTabsBuiltin([drive(1, 5), drive(2, 7), drive(3, 8)]);
