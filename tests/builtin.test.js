@@ -154,6 +154,11 @@ describe("builtin grouping", () => {
 		expect(groups[0].label).not.toMatch(/phone|video/i);
 	});
 
+	it("names a group after its site when titles share no word", async () => {
+		const { groups } = await groupTabsBuiltin([t(1, "(12) VCT LCQ watchparty HO JAE", "youtube.com/watch"), t(2, "(12) Winning Every Valorant Game", "youtube.com/watch")], { embed: async (texts) => texts.map(() => [1, 0]) });
+		expect(groups.map((g) => g.label)).toEqual(["Youtube"]);
+	});
+
 	it("does not treat mail URLs as projects and ignores site names in titles", async () => {
 		const mail = [
 			t(1, "Inbox (3) - Gmail", "mail.google.com/mail/u/0"),
