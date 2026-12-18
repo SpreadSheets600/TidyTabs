@@ -146,6 +146,14 @@ describe("builtin grouping", () => {
 		expect(of(1).label).toBe("Typeahead");
 	});
 
+	it("ignores boilerplate repeated across a site when naming groups", async () => {
+		const boiler = { keywords: "video, sharing, camera phone, video phone, free, upload", description: "Enjoy the videos and music you love" };
+		const yt = (id, title) => ({ ...t(id, title, `youtube.com/watch?v=${id}`), meta: boiler });
+		const { groups } = await groupTabsBuiltin([yt(1, "VCT LCQ watchparty"), yt(2, "VCT LCQ highlights")]);
+		expect(groups).toHaveLength(1);
+		expect(groups[0].label).not.toMatch(/phone|video/i);
+	});
+
 	it("does not treat mail URLs as projects and ignores site names in titles", async () => {
 		const mail = [
 			t(1, "Inbox (3) - Gmail", "mail.google.com/mail/u/0"),
