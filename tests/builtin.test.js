@@ -52,6 +52,18 @@ describe("builtin grouping", () => {
 		expect(groups.map((g) => g.tabIds)).toEqual([[1, 2, 3], [4]]);
 	});
 
+	it("groups leftover tabs from one site under the site, and leaves a lone tab in Other", async () => {
+		const vectors = { goa: [1, 0, 0, 0], feed: [0, 1, 0, 0], release: [0, 0, 1, 0], tax: [0, 0, 0, 1] };
+		const apart = async (texts) => texts.map((x) => vectors[Object.keys(vectors).find((w) => x.toLowerCase().includes(w))]);
+		const strays = [t(1, "Goa beach", "booking.com"), t(2, "Goa food", "zomato.com"), t(3, "Feed", "github.com/"), t(4, "Release notes", "github.com/x/y/releases"), t(5, "Quarterly tax guide", "irs.gov")];
+		const { groups } = await groupTabsBuiltin(strays, { embed: apart });
+		expect(groups.map((g) => [g.label, g.tabIds])).toEqual([
+			["Goa", [1, 2]],
+			["Github", [3, 4]],
+			["Other", [5]],
+		]);
+	});
+
 	it("groups by site without the models", async () => {
 		const { groups, debug } = await groupTabsBuiltin([t(1, "A", "github.com/a"), t(2, "B", "github.com/b"), t(3, "C", "example.org")]);
 		expect(groups).toEqual([
