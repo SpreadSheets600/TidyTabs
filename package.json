@@ -4,14 +4,11 @@
   "description": "AI-powered tab organization using OpenRouter, a local model, or a built-in in-browser model",
   "type": "module",
   "scripts": {
-    "use:manifest:chromium": "cp manifest.chrome.json manifest.json",
-    "use:manifest:firefox": "cp manifest.firefox.json manifest.json",
     "assets": "node tools/assets.mjs",
-    "build": "npm run build:chromium && npm run build:firefox && npm run use:manifest:chromium",
-    "build:chromium": "npm run assets && npm run use:manifest:chromium && extension build --browser chromium && VERSION=$(node -p \"require('./package.json').version.replace(/\\./g, '-')\") && cd dist/chromium && zip -r ../../tidytabs-chromium-v-$VERSION.zip .",
-    "build:firefox": "npm run assets && npm run use:manifest:firefox && extension build --browser firefox && VERSION=$(node -p \"require('./package.json').version.replace(/\\./g, '-')\") && cd dist/firefox && zip -r ../../tidytabs-firefox-v-$VERSION.zip .",
+    "build": "npm run assets && extension build --browser chromium && VERSION=$(node -p \"require('./package.json').version.replace(/\\./g, '-')\") && cd dist/chromium && zip -r ../../tidytabs-chromium-v-$VERSION.zip .",
     "dev": "npm run assets && extension dev",
     "preview": "extension preview",
+    "eval": "node tools/eval.mjs",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage"

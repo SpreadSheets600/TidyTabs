@@ -109,8 +109,7 @@ async function updateStats() {
 		const response = await browserAPI.runtime.sendMessage({ action: "getStats" });
 		elements.tabCount.textContent = response.currentWindow;
 		elements.allTabCount.textContent = response.allWindows;
-		// Firefox before 137 has no tabGroups API.
-		const groups = browserAPI.tabGroups ? await browserAPI.tabGroups.query({}) : [];
+		const groups = await browserAPI.tabGroups.query({});
 		elements.groupCount.textContent = groups.length;
 	} catch (error) {
 		console.error("Failed to get stats:", error);

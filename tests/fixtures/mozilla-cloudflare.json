@@ -1,0 +1,128 @@
+{
+ "description": "Real window: a Mozilla-model research set, Cloudflare dashboard tabs, and personal-site tabs.",
+ "tabs": [
+  {
+   "id": 1922913242,
+   "title": "Local Tab Categorization - Google Gemini",
+   "url": "https://gemini.google.com/app/c71a07e91fdf3f72",
+   "meta": {
+    "description": "Meet Gemini, Google’s AI assistant. Get help with writing, planning, brainstorming, and more. Experience the power of generative AI.",
+    "heading": "Conversation with Gemini",
+    "siteName": "Gemini",
+    "type": "website"
+   }
+  },
+  {
+   "id": 1922913243,
+   "title": "Mozilla/smart-tab-embedding - Google Search",
+   "url": "https://www.google.com/search?q=Mozilla%2Fsmart-tab-embedding"
+  },
+  {
+   "id": 1922913244,
+   "title": "Mozilla/smart-tab-topic - Google Search",
+   "url": "https://www.google.com/search?q=Mozilla%2Fsmart-tab-topic"
+  },
+  {
+   "id": 1922913245,
+   "title": "Mozilla/smart-tab-embedding · Hugging Face",
+   "url": "https://huggingface.co/Mozilla/smart-tab-embedding",
+   "meta": {
+    "description": "Sentence Similarity model with 22.7M parameters. Download, explore files and run it on Hugging Face.",
+    "heading": "Mozilla / smart-tab-embedding Like 11 Follow mozilla 488",
+    "type": "website"
+   }
+  },
+  {
+   "id": 1922913246,
+   "title": "Mozilla/smart-tab-topic · Hugging Face",
+   "url": "https://huggingface.co/Mozilla/smart-tab-topic",
+   "meta": {
+    "description": "Machine learning model. Download, explore files and run it on Hugging Face.",
+    "heading": "Mozilla / smart-tab-topic Like 11 Follow mozilla 488",
+    "type": "website"
+   }
+  },
+  {
+   "id": 1922913253,
+   "title": "Workers & Pages | SpreadSheets600 | Cloudflare",
+   "url": "https://dash.cloudflare.com/ACCOUNT/workers-and-pages"
+  },
+  {
+   "id": 1922913254,
+   "title": "spreadsheets600-blogs-io | Workers & Pages | SpreadSheets600 | Cloudflare",
+   "url": "https://dash.cloudflare.com/ACCOUNT/workers/services/view/spreadsheets600-blogs-io/production/domains"
+  },
+  {
+   "id": 1922913247,
+   "title": "spreadsheets600-github-io | Workers & Pages | SpreadSheets600 | Cloudflare",
+   "url": "https://dash.cloudflare.com/ACCOUNT/pages/view/spreadsheets600-github-io/domains",
+   "meta": {
+    "description": "Log in to the Cloudflare dashboard. Make your websites, apps, and networks fast and secure. Build modern apps on our developer platform."
+   }
+  },
+  {
+   "id": 1922913256,
+   "title": "Home | SpreadSheets600 | user@example.com",
+   "url": "https://spreadsheets600.xyz/"
+  },
+  {
+   "id": 1922913255,
+   "title": "Home | SpreadSheets600",
+   "url": "https://blogs.spreadsheets600.xyz/",
+   "meta": {
+    "description": "Welcome to SpreadSheets600 — a personal blog by a developer exploring Linux, coding, gaming, anime, and tech creativity. Dive into articles, curated links, and AI prompts.",
+    "heading": "SpreadSheets600",
+    "siteName": "SpreadSheets600",
+    "type": "article"
+   }
+  },
+  {
+   "id": 1922913259,
+   "title": "Feed",
+   "url": "https://github.com/feed"
+  },
+  {
+   "id": 1922913248,
+   "title": "Release v3.5.13 · hainguyents13/mechvibes",
+   "url": "https://github.com/hainguyents13/mechvibes/releases/tag/v3.5.13",
+   "meta": {
+    "description": "The official Mechvibes app: mechanical keyboard and mouse sounds for every keystroke and click, on Windows, macOS and Linux. Built with Rust and Dioxus. - Release v3.5.13 · hainguyents13/mechvibes",
+    "heading": "v3.5.13",
+    "siteName": "GitHub",
+    "type": "object"
+   }
+  },
+  {
+   "id": 1922913263,
+   "title": "AniList Wrapped - The Anime Archive",
+   "url": "https://anilist-wrapped.spreadsheets600.workers.dev/",
+   "meta": {
+    "description": "Your year in anime and manga. The stories, the characters, the feelings - rediscover your AniList year.",
+    "heading": "All those worlds.Still with you."
+   }
+  },
+  {
+   "id": 1922913260,
+   "title": "Home | SpreadSheets600 | Soham Maity",
+   "url": "http://localhost:4321/",
+   "meta": {
+    "description": "Portfolio Of SpreadSheets600",
+    "heading": "「 SOHAM MAITY 」"
+   }
+  }
+ ],
+ "together": [
+  [
+   1922913242,
+   1922913243,
+   1922913244,
+   1922913245,
+   1922913246
+  ],
+  [
+   1922913253,
+   1922913254,
+   1922913247
+  ]
+ ]
+}

@@ -25,6 +25,42 @@ describe("builtin grouping", () => {
 		expect(of(7).label).toBe("Other");
 	});
 
+	it("names groups with the topic model, and keeps the rule-based label when it has no name", async () => {
+		const seen = [];
+		const name = async (keywords, titles) => {
+			seen.push(titles);
+			return titles.some((x) => x.includes("Goa")) ? "Goa Trip" : "";
+		};
+		const { groups } = await groupTabsBuiltin(tabs, { name });
+		const label = (id) => groups.find((g) => g.tabIds.includes(id)).label;
+		expect(label(5)).toBe("Goa Trip");
+		expect(label(1)).not.toBe("Goa Trip");
+		expect(label(7)).toBe("Other");
+		expect(seen.every((titles) => titles.length >= 2)).toBe(true);
+	});
+
+	it("ignores a generic model name and keeps the rule-based label", async () => {
+		const { groups } = await groupTabsBuiltin(tabs, { name: async () => "Home" });
+		expect(groups.map((g) => g.label)).not.toContain("Home");
+	});
+
+	it("keeps a site's shared title words when stripping them would empty a title", async () => {
+		const cf = (id, title) => t(id, title, "dash.example.com/p");
+		const embedded = [];
+		const embed = async (texts) => (embedded.push(...texts), texts.map(() => [1, 0]));
+		await groupTabsBuiltin([cf(1, "Workers & Pages | me"), cf(2, "blog-io | Workers & Pages | me"), cf(3, "docs-io | Workers & Pages | me")], { embed });
+		expect(embedded.some((text) => /Workers/.test(text))).toBe(true);
+	});
+
+	it("names a group of unrelated tabs from one site after the site, not the model", async () => {
+		const video = (id, title) => ({ ...t(id, title, "youtube.com/watch"), meta: { siteName: "YouTube" } });
+		const { groups } = await groupTabsBuiltin([video(1, "accessing internet with sound only"), video(2, "Can we hit IMMORTAL today")], {
+			embed: async (texts) => texts.map(() => [1, 0]),
+			name: async () => "Digital",
+		});
+		expect(groups.map((g) => g.label)).toEqual(["YouTube"]);
+	});
+
 	it("has no group cap, and every label is unique", async () => {
 		const many = Array.from({ length: 60 }, (_, i) => t(i + 1, `topic${i % 20} word${i % 20} page`, `site${i % 20}.com/x`));
 		const { groups } = await groupTabsBuiltin(many);
@@ -171,7 +207,40 @@ describe("builtin grouping", () => {
 		const searches = [t(4, "rust async book - Google Search", "google.com/search"), t(5, "pasta recipe - Google Search", "google.com/search")];
 		const { groups: apart } = await groupTabsBuiltin(searches);
 		expect(apart).toHaveLength(1);
-		expect(apart[0].label).toBe("Other");
+		expect(apart[0].label).toBe("Google");
+	});
+
+	it("groups leftover tabs from one site under the site, and leaves a lone tab in Other", async () => {
+		const gh = (id, title, path) => ({ ...t(id, title, `github.com/${path}`), meta: { siteName: "GitHub" } });
+		const { groups } = await groupTabsBuiltin([gh(1, "Feed", "feed"), gh(2, "Release v3.5", "a/b"), t(3, "Lone tab", "example.org/x")], { embed: async (texts) => texts.map((x) => (/feed/i.test(x) ? [1, 0] : /release/i.test(x) ? [0, 1] : [-1, 0])) });
+		expect(groups.map((g) => g.label).sort()).toEqual(["GitHub", "Other"]);
+	});
+
+	it("keeps a project name that is in many titles and addresses, since it is a topic", async () => {
+		const embedded = [];
+		const embed = async (texts) => (embedded.push(...texts), texts.map(() => [1, 0]));
+		const repo = [
+			t(1, "Release v3.5 · dev/mechvibes", "github.com/dev/mechvibes/releases"),
+			t(2, "Issues · dev/mechvibes", "github.com/dev/mechvibes/issues"),
+			t(3, "Mechvibes - Keyboard sounds", "mechvibes.com/"),
+			t(4, "Mechvibes docs - Setup", "docs.mechvibes.com/"),
+			t(5, "Hello", "example.org/"),
+		];
+		await groupTabsBuiltin(repo, { embed });
+		expect(embedded.filter((x) => /mechvibes/i.test(x)).length).toBeGreaterThanOrEqual(4);
+	});
+
+	it("drops a username that is in titles and addresses across sites, but keeps a topic word", async () => {
+		const embedded = [];
+		const embed = async (texts) => (embedded.push(...texts), texts.map(() => [1, 0]));
+		const mine = [
+			t(1, "Dashboard | zorbo99", "dash.cloudflare.com/a"),
+			t(2, "Home | zorbo99", "zorbo99.xyz/"),
+			t(3, "Blog | zorbo99", "blog.zorbo99.xyz/"),
+			t(4, "Rust book", "doc.rust-lang.org/b"),
+		];
+		await groupTabsBuiltin(mine, { embed });
+		expect(embedded.some((x) => /zorbo99/.test(x))).toBe(false);
 	});
 
 	it("names local files by their file name, not their folder", async () => {

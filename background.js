@@ -4,7 +4,7 @@ import { buildPrompt, callOpenRouter } from "./lib/openrouter.js";
 import { callLocal, compactTabData } from "./lib/local.js";
 import { normalizeGroups } from "./lib/groups.js";
 import { groupTabsBuiltin } from "./lib/builtin.js";
-import { embedTexts } from "./lib/embed.js";
+import { embedTexts, nameGroup } from "./lib/embed.js";
 import { collectPageMeta, hasPageAccess, rememberPage } from "./lib/pagemeta.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
@@ -39,7 +39,7 @@ function buildGroupingErrorMessage(result) {
 		}
 	}
 
-	return "Tab grouping failed in this browser. Firefox may not support tab groups on your current version.";
+	return "Tab grouping failed in this browser.";
 }
 
 async function ensureContextMenu() {
@@ -124,8 +124,8 @@ async function handleOrganizeTabs(options = {}) {
 				if (settings.usePageContent && (await hasPageAccess())) {
 					await collectPageMeta([...tabs, ...(groupOptions.existing || []).flatMap((g) => g.tabs)]);
 				}
-				raw = await groupTabsBuiltin(tabs, { embed: embedTexts, ...groupOptions }).catch((error) => {
-					console.warn("Embedding model failed, using keyword grouping:", error);
+				raw = await groupTabsBuiltin(tabs, { embed: embedTexts, name: nameGroup, ...groupOptions }).catch((error) => {
+					console.warn("Built-in models failed, using keyword grouping:", error);
 					return groupTabsBuiltin(tabs, groupOptions).then((fallback) => ({ ...fallback, debug: { ...fallback.debug, fallbackReason: String(error) } }));
 				});
 			} else {
