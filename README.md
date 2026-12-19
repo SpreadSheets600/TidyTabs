@@ -25,6 +25,8 @@
 - Shows the suggested groups first, so you can apply them or try again.
 - Runs on a schedule if you want it to, and from the right-click menu.
 - Leaves pinned tabs and existing groups alone when you ask it to. With Built-in, new tabs can join a named group they fit.
+- **Suggest** mode (Built-in): never makes up groups. It only suggests tabs that fit one of your named groups, or a group you had before, each with its own Add button. With auto-organize on, a badge on the toolbar icon counts them instead of moving tabs.
+- Remembers your named groups (Built-in, kept in the browser), so matching tabs get the same group name after you close it. **Settings → Built-in model** lists them, with a Forget button for each.
 - Lets you edit the prompt and save variations of it.
 
 ## Choose where the model runs

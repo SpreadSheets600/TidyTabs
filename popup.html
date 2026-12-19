@@ -55,6 +55,7 @@
 					<div role="group" class="segmented">
 						<button id="modePreview" data-mode="preview"><i data-lucide="eye"></i> Preview</button>
 						<button id="modeInstant" data-mode="instant"><i data-lucide="zap"></i> Instant</button>
+						<button id="modeSuggest" data-mode="suggest" title="Only suggest tabs for your named groups"><i data-lucide="lightbulb"></i> Suggest</button>
 					</div>
 				</div>
 				<label class="panel-row" for="autoOrganizeToggle">
@@ -67,7 +68,7 @@
 			</section>
 
 			<div class="actions">
-				<button id="organizeBtn" class="primary"><i data-lucide="wand-sparkles"></i> Organize tabs</button>
+				<button id="organizeBtn" class="primary"><i data-lucide="wand-sparkles"></i> <span id="organizeLabel">Organize tabs</span></button>
 				<div class="actions-pair">
 					<button id="clearBtn" class="ghost"><i data-lucide="ungroup"></i> Clear groups</button>
 					<button id="duplicatesBtn" class="ghost"><i data-lucide="copy-x"></i> Close duplicates</button>
@@ -76,13 +77,13 @@
 
 			<section id="previewSection" class="panel preview hidden" aria-label="Suggested groups">
 				<header class="panel-header">
-					<span><i data-lucide="layout-grid"></i> Suggested groups</span>
+					<span><i data-lucide="layout-grid"></i> <span id="previewTitle">Suggested groups</span></span>
 					<button id="closePreviewBtn" class="icon-btn" aria-label="Discard preview"><i data-lucide="x"></i></button>
 				</header>
 				<ul id="previewContent" class="group-list"></ul>
 				<div class="actions actions-split">
 					<button id="editBtn" class="ghost"><i data-lucide="pencil"></i> Edit prompt</button>
-					<button id="applyBtn" class="primary"><i data-lucide="check"></i> Apply</button>
+					<button id="applyBtn" class="primary"><i data-lucide="check"></i> <span id="applyLabel">Apply</span></button>
 				</div>
 			</section>
 

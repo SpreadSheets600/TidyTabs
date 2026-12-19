@@ -20,6 +20,7 @@ const elements = {
 	scopeAll: document.getElementById("scopeAll"),
 	modePreview: document.getElementById("modePreview"),
 	modeInstant: document.getElementById("modeInstant"),
+	modeSuggest: document.getElementById("modeSuggest"),
 
 	// Auto-organize
 	autoOrganizeToggle: document.getElementById("autoOrganizeToggle"),
@@ -27,15 +28,18 @@ const elements = {
 
 	// Actions
 	organizeBtn: document.getElementById("organizeBtn"),
+	organizeLabel: document.getElementById("organizeLabel"),
 	clearBtn: document.getElementById("clearBtn"),
 	duplicatesBtn: document.getElementById("duplicatesBtn"),
 	settingsBtn: document.getElementById("settingsBtn"),
 
 	// Preview
 	previewSection: document.getElementById("previewSection"),
+	previewTitle: document.getElementById("previewTitle"),
 	previewContent: document.getElementById("previewContent"),
 	closePreviewBtn: document.getElementById("closePreviewBtn"),
 	applyBtn: document.getElementById("applyBtn"),
+	applyLabel: document.getElementById("applyLabel"),
 	editBtn: document.getElementById("editBtn"),
 
 	// Status
@@ -65,6 +69,13 @@ async function init() {
 	attachEventListeners();
 
 	document.addEventListener("keydown", handleKeydown);
+
+	// Suggestions are cheap to look at, so they are ready when the popup opens.
+	if (isSuggesting() && isProviderConfigured(currentSettings)) await handleOrganize();
+}
+
+function isSuggesting() {
+	return currentSettings.mode === "suggest";
 }
 
 function styleToggleButton(button, active) {
@@ -78,11 +89,10 @@ function updateControls() {
 	styleToggleButton(elements.scopeCurrent, scopeCurrentActive);
 	styleToggleButton(elements.scopeAll, scopeAllActive);
 
-	const modePreviewActive = currentSettings.mode === "preview";
-	const modeInstantActive = currentSettings.mode === "instant";
-
-	styleToggleButton(elements.modePreview, modePreviewActive);
-	styleToggleButton(elements.modeInstant, modeInstantActive);
+	styleToggleButton(elements.modePreview, currentSettings.mode === "preview");
+	styleToggleButton(elements.modeInstant, currentSettings.mode === "instant");
+	styleToggleButton(elements.modeSuggest, isSuggesting());
+	elements.organizeLabel.textContent = isSuggesting() ? "Suggest tabs" : "Organize tabs";
 
 }
 
@@ -148,16 +158,24 @@ function showSuccess(message) {
 	}, 3000);
 }
 
+// In suggest mode each group is a suggestion with its own Add button: tabs joining an open group,
+// or a group the user had before and closed (no groupId).
 function renderPreview(groups) {
+	const suggesting = isSuggesting();
 	previewGroups = groups;
 	elements.previewContent.innerHTML = "";
+	elements.previewTitle.textContent = suggesting ? "Tabs that fit your groups" : "Suggested groups";
+	elements.applyLabel.textContent = suggesting ? "Add all" : "Apply";
+	elements.editBtn.classList.toggle("hidden", suggesting);
 
 	groups.forEach((group) => {
 		const color = getColorForGroup(group.label);
+		const count = group.tabIds.length;
+		const countText = !suggesting ? `${count} tabs` : group.groupId === undefined ? `New group, ${count} tabs` : `+${count} ${count === 1 ? "tab" : "tabs"}`;
 		const item = document.createElement("li");
 		item.innerHTML = `
 		  <span class="group-chip" style="--chip: var(--group-${color})">${escapeHtml(group.label)}</span>
-		  <span class="group-count">${group.tabIds.length} tabs</span>
+		  <span class="group-count">${countText}</span>
 		`;
 
 		if (group.tabs) {
@@ -165,8 +183,18 @@ function renderPreview(groups) {
 			item.title = titles;
 		}
 
+		if (suggesting) {
+			const add = document.createElement("button");
+			add.className = "icon-btn";
+			add.setAttribute("aria-label", `Add to ${group.label}`);
+			add.innerHTML = '<i data-lucide="plus"></i>';
+			add.addEventListener("click", () => handleApply([group]));
+			item.appendChild(add);
+		}
+
 		elements.previewContent.appendChild(item);
 	});
+	renderIcons(elements.previewContent);
 
 	elements.previewSection.classList.remove("hidden");
 }
@@ -178,7 +206,7 @@ function escapeHtml(text) {
 }
 
 async function handleOrganize() {
-	showLoading(true);
+	showLoading(true, isSuggesting() ? "Finding tabs for your groups…" : undefined);
 	hidePreview();
 
 	try {
@@ -198,7 +226,10 @@ async function handleOrganize() {
 			return;
 		}
 
-		if (response.preview) {
+		if (response.suggestions) {
+			if (response.suggestions.length > 0) renderPreview(response.suggestions);
+			else showSuccess("Nothing new fits your groups");
+		} else if (response.preview) {
 			renderPreview(response.groups);
 		} else if (response.applied) {
 			showSuccess(`Created ${response.groupsCreated} groups with ${response.tabsGrouped} tabs`);
@@ -210,15 +241,15 @@ async function handleOrganize() {
 	}
 }
 
-async function handleApply() {
-	if (!previewGroups) return;
+async function handleApply(groups = previewGroups) {
+	if (!groups) return;
 
 	showLoading(true, "Applying groups...");
 
 	try {
 		const response = await browserAPI.runtime.sendMessage({
 			action: "applyGroups",
-			groups: previewGroups,
+			groups,
 		});
 
 		showLoading(false);
@@ -229,8 +260,13 @@ async function handleApply() {
 			return;
 		}
 
-		showSuccess(`Created ${response.groupsCreated} groups with ${response.tabsGrouped} tabs`);
 		await updateStats();
+		if (isSuggesting()) {
+			// Refreshes what's left to suggest, and the badge.
+			await handleOrganize();
+			return;
+		}
+		showSuccess(`Created ${response.groupsCreated} groups with ${response.tabsGrouped} tabs`);
 	} catch (error) {
 		showLoading(false);
 		showError(error.message || "Failed to apply groups");
@@ -289,6 +325,9 @@ async function handleModeChange(mode) {
 	currentSettings.mode = mode;
 	await saveSettings({ mode });
 	updateControls();
+	hidePreview();
+	if (isSuggesting()) await handleOrganize();
+	else await browserAPI.action.setBadgeText({ text: "" });
 }
 
 async function handleAutoOrganizeToggle() {
@@ -368,6 +407,7 @@ function attachEventListeners() {
 	// Mode toggles
 	elements.modePreview.addEventListener("click", () => handleModeChange("preview"));
 	elements.modeInstant.addEventListener("click", () => handleModeChange("instant"));
+	elements.modeSuggest.addEventListener("click", () => handleModeChange("suggest"));
 
 	// Auto-organize toggle
 	elements.autoOrganizeToggle.addEventListener("change", handleAutoOrganizeToggle);
@@ -380,7 +420,7 @@ function attachEventListeners() {
 
 	// Preview actions
 	elements.closePreviewBtn.addEventListener("click", hidePreview);
-	elements.applyBtn.addEventListener("click", handleApply);
+	elements.applyBtn.addEventListener("click", () => handleApply());
 	elements.editBtn.addEventListener("click", () => browserAPI.runtime.openOptionsPage());
 
 	// API key warning

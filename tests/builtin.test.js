@@ -134,6 +134,32 @@ describe("builtin grouping", () => {
 		expect(debug.tabs.map((x) => x.id)).toEqual([10, 11, 12]);
 	});
 
+	it("brings back a remembered group from any window, but only when enough tabs fit it", async () => {
+		const existing = [{ label: "Trip", tabs: [{ ...t(-1, "Goa beach resorts", "booking.com/goa") }, { ...t(-2, "Goa beach shacks resorts", "tripadvisor.in/goa") }] }];
+		const goa = [
+			{ ...t(10, "Goa beach resorts deals", "lonelyplanet.com/goa"), windowId: 1 },
+			{ ...t(11, "Goa beach resorts cheap", "makemytrip.com/goa"), windowId: 2 },
+			{ ...t(12, "Quarterly tax filing guide", "irs.gov/forms"), windowId: 1 },
+			{ ...t(13, "Best laptops 2026", "theverge.com/laptops"), windowId: 1 },
+			{ ...t(14, "Python asyncio tutorial", "realpython.com/asyncio"), windowId: 1 },
+		];
+		const back = await groupTabsBuiltin(goa, { existing });
+		expect(back.groups[0]).toEqual({ label: "Trip", groupId: undefined, tabIds: [10, 11] });
+		const one = await groupTabsBuiltin([goa[0], ...goa.slice(2)], { existing });
+		expect(one.groups.find((g) => g.label === "Trip")).toBeUndefined();
+	});
+
+	it("only suggests tabs for existing groups when suggestOnly is set", async () => {
+		const existing = [{ groupId: 7, label: "Trip", tabs: [{ ...t(5, "Goa beach resorts", "booking.com/goa"), windowId: 1 }, { ...t(6, "Goa beach shacks resorts", "tripadvisor.in/goa"), windowId: 1 }] }];
+		const fresh = [
+			{ ...t(10, "Goa beach resorts deals", "lonelyplanet.com/goa"), windowId: 1 },
+			{ ...t(11, "Best laptops 2026", "theverge.com/laptops"), windowId: 1 },
+			{ ...t(12, "MacBook Air laptops review", "theverge.com/macbook"), windowId: 1 },
+		];
+		const { groups } = await groupTabsBuiltin(fresh, { existing, suggestOnly: true });
+		expect(groups).toEqual([{ label: "Trip", groupId: 7, tabIds: [10] }]);
+	});
+
 	it("uses page metadata to group tabs whose titles say nothing", async () => {
 		const page = (id, title, domain, description) => ({ ...t(id, title, `${domain}/app`), meta: { description } });
 		const withMeta = [
