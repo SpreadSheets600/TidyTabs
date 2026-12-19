@@ -1,6 +1,6 @@
 {
   "name": "tidytabs",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "AI-powered tab organization using OpenRouter, a local model, or a built-in in-browser model",
   "type": "module",
   "scripts": {
