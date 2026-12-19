@@ -1,0 +1,75 @@
+{
+ "description": "Software engineering notes on several sites, YouTube videos on two topics, and strays",
+ "tabs": [
+  {
+   "id": 1,
+   "title": "Software Engineering Lecture 3 - SDLC Models - Google Docs",
+   "url": "https://docs.google.com/document/d/1abc"
+  },
+  {
+   "id": 2,
+   "title": "Software Engineering Notes: Requirements Engineering | Notion",
+   "url": "https://www.notion.so/se-requirements-1234"
+  },
+  {
+   "id": 3,
+   "title": "Software Development Life Cycle (SDLC) - GeeksforGeeks",
+   "url": "https://www.geeksforgeeks.org/software-development-life-cycle-sdlc/"
+  },
+  {
+   "id": 4,
+   "title": "Agile vs Waterfall: Which is better? - YouTube",
+   "url": "https://www.youtube.com/watch?v=a1"
+  },
+  {
+   "id": 5,
+   "title": "UML Class Diagrams Tutorial for Beginners - YouTube",
+   "url": "https://www.youtube.com/watch?v=a2"
+  },
+  {
+   "id": 6,
+   "title": "SDLC Models Explained in 10 Minutes - YouTube",
+   "url": "https://www.youtube.com/watch?v=a3"
+  },
+  {
+   "id": 7,
+   "title": "Easy Butter Chicken Recipe at Home - YouTube",
+   "url": "https://www.youtube.com/watch?v=b1"
+  },
+  {
+   "id": 8,
+   "title": "Restaurant Style Paneer Tikka Masala - YouTube",
+   "url": "https://www.youtube.com/watch?v=b2"
+  },
+  {
+   "id": 9,
+   "title": "Butter Chicken Recipe - Allrecipes",
+   "url": "https://www.allrecipes.com/recipe/butter-chicken/"
+  },
+  {
+   "id": 10,
+   "title": "r/cscareerquestions - How do I prepare for internships?",
+   "url": "https://www.reddit.com/r/cscareerquestions/comments/x"
+  },
+  {
+   "id": 11,
+   "title": "Gmail - Inbox (3)",
+   "url": "https://mail.google.com/mail/u/0/#inbox"
+  }
+ ],
+ "together": [
+  [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  [
+   7,
+   8,
+   9
+  ]
+ ]
+}

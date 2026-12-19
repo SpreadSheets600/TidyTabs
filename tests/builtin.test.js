@@ -44,6 +44,14 @@ describe("builtin grouping", () => {
 		expect(seen[0].words[0]).toBe("goa");
 	});
 
+	it("moves a tab left out of every group into the group holding its closest match", async () => {
+		const vectors = { notes: [1, 0, 0], video: [0.7, 0, -0.714], slides: [0.5, 0, 0.866], other: [0, 1, 0] };
+		const spaced = async (texts) => texts.map((x) => vectors[x]);
+		const loose = [t(1, "notes", "a.com"), t(2, "video", "b.com"), t(3, "slides", "c.com"), t(4, "other", "d.com")];
+		const { groups } = await groupTabsBuiltin(loose, { embed: spaced });
+		expect(groups.map((g) => g.tabIds)).toEqual([[1, 2, 3], [4]]);
+	});
+
 	it("groups by site without the models", async () => {
 		const { groups, debug } = await groupTabsBuiltin([t(1, "A", "github.com/a"), t(2, "B", "github.com/b"), t(3, "C", "example.org")]);
 		expect(groups).toEqual([
