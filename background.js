@@ -6,6 +6,7 @@ import { normalizeGroups } from "./lib/groups.js";
 import { groupTabsBuiltin } from "./lib/builtin.js";
 import { embedTexts, nameGroup } from "./lib/embed.js";
 import { collectPageMeta, hasPageAccess, rememberPage } from "./lib/pagemeta.js";
+import { getRememberedGroups, rememberGroups, asExistingGroups } from "./lib/memory.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
 
@@ -56,10 +57,53 @@ async function ensureContextMenu() {
 	});
 }
 
+// Groups new tabs may join: the open named groups when asked for, and the ones the user had before.
+async function groupsToMatch(settings, scope, includeOpen) {
+	const open = includeOpen ? await collectExistingGroups(scope) : [];
+	if (!settings.rememberGroups) return open;
+	return [...open, ...asExistingGroups(await getRememberedGroups(), open)];
+}
+
+async function runBuiltin(tabs, settings, groupOptions) {
+	if (settings.usePageContent && (await hasPageAccess())) {
+		await collectPageMeta([...tabs, ...groupOptions.existing.flatMap((g) => g.tabs)]);
+	}
+	return groupTabsBuiltin(tabs, { embed: embedTexts, name: nameGroup, ...groupOptions }).catch((error) => {
+		console.warn("Built-in models failed, using keyword grouping:", error);
+		return groupTabsBuiltin(tabs, groupOptions).then((fallback) => ({ ...fallback, debug: { ...fallback.debug, fallbackReason: String(error) } }));
+	});
+}
+
+function withTabs(groups, tabs) {
+	return groups.map((group) => ({
+		...group,
+		tabs: group.tabIds.map((id) => {
+			const tab = tabs.find((t) => t.id === id);
+			return tab ? { id, title: tab.title, domain: tab.domain } : { id, title: "Unknown" };
+		}),
+	}));
+}
+
+// Suggest mode: only ungrouped tabs that fit a named group, open or remembered. Nothing is moved;
+// the toolbar badge shows how many tabs have a suggestion.
+async function handleSuggest(settings, scope) {
+	if (settings.provider !== "builtin") {
+		return { success: false, error: "Suggest mode works with the Built-in provider. Choose it in settings, or switch to Preview." };
+	}
+	const tabs = await collectTabMetadata(scope, { respectPinned: settings.respectPinned, respectExistingGroups: true });
+	const existing = await groupsToMatch(settings, scope, true);
+	const groupOptions = { minSize: settings.minGroupSize, maxSize: settings.maxGroupSize, existing, suggestOnly: true };
+	const { groups } = tabs.length > 0 && existing.length > 0 ? await runBuiltin(tabs, settings, groupOptions) : { groups: [] };
+	const count = groups.reduce((n, g) => n + g.tabIds.length, 0);
+	await browserAPI.action.setBadgeText({ text: count ? String(count) : "" });
+	return { success: true, suggestions: withTabs(groups, tabs) };
+}
+
 async function handleOrganizeTabs(options = {}) {
 	const settings = await getSettings();
 	const scope = options.scope || settings.scope;
-	const mode = options.isAuto ? "instant" : options.mode || settings.mode;
+	const mode = options.isAuto && settings.mode !== "suggest" ? "instant" : options.mode || settings.mode;
+	if (mode === "suggest") return handleSuggest(settings, scope);
 	const isPreview = mode === "preview";
 	const forceRefresh = options.forceRefresh || false;
 
@@ -119,15 +163,8 @@ async function handleOrganizeTabs(options = {}) {
 
 			let raw;
 			if (isBuiltin) {
-				const groupOptions = { minSize: settings.minGroupSize, maxSize: settings.maxGroupSize };
-				if (settings.respectExistingGroups) groupOptions.existing = await collectExistingGroups(scope);
-				if (settings.usePageContent && (await hasPageAccess())) {
-					await collectPageMeta([...tabs, ...(groupOptions.existing || []).flatMap((g) => g.tabs)]);
-				}
-				raw = await groupTabsBuiltin(tabs, { embed: embedTexts, name: nameGroup, ...groupOptions }).catch((error) => {
-					console.warn("Built-in models failed, using keyword grouping:", error);
-					return groupTabsBuiltin(tabs, groupOptions).then((fallback) => ({ ...fallback, debug: { ...fallback.debug, fallbackReason: String(error) } }));
-				});
+				const existing = await groupsToMatch(settings, scope, settings.respectExistingGroups);
+				raw = await runBuiltin(tabs, settings, { minSize: settings.minGroupSize, maxSize: settings.maxGroupSize, existing });
 			} else {
 				const prompt = buildPrompt(settings.promptTemplate, variables);
 				raw = isLocal
@@ -144,18 +181,10 @@ async function handleOrganizeTabs(options = {}) {
 		}
 
 		if (isPreview) {
-			const enhancedGroups = response.groups.map((group) => ({
-				...group,
-				tabs: group.tabIds.map((id) => {
-					const tab = tabs.find((t) => t.id === id);
-					return tab ? { id, title: tab.title, domain: tab.domain } : { id, title: "Unknown" };
-				}),
-			}));
-
 			return {
 				success: true,
 				preview: true,
-				groups: enhancedGroups,
+				groups: withTabs(response.groups, tabs),
 				tabCount: tabs.length,
 				debug: response.debug,
 			};
@@ -335,7 +364,9 @@ browserAPI.alarms.onAlarm.addListener(async (alarm) => {
 			isAuto: true,
 		});
 
-		if (result.success) {
+		if (result.suggestions) {
+			console.log(`Auto-organize found tabs for ${result.suggestions.length} groups`);
+		} else if (result.success) {
 			console.log(`Auto-organize complete: ${result.groupsCreated} groups, ${result.tabsGrouped} tabs`);
 		} else {
 			console.error("Auto-organize failed:", result.error);
@@ -361,7 +392,22 @@ browserAPI.runtime.onInstalled.addListener(async () => {
 	await ensureContextMenu();
 });
 
+let rememberTimer;
+
+// Waits for things to settle: dragging a tab between groups fires several events.
+function scheduleRemember() {
+	clearTimeout(rememberTimer);
+	rememberTimer = setTimeout(async () => {
+		if (!(await getSettings()).rememberGroups) return;
+		const open = await collectExistingGroups("all");
+		await rememberGroups(open.filter((g) => !g.tabs[0].incognito));
+	}, 2000);
+}
+
+browserAPI.tabGroups.onUpdated.addListener(scheduleRemember);
+
 browserAPI.tabs.onUpdated.addListener(async (tabId, change, tab) => {
+	if ("groupId" in change || (change.status === "complete" && tab.groupId !== -1)) scheduleRemember();
 	if (change.status !== "complete") return;
 	const settings = await getSettings();
 	if (settings.provider === "builtin" && settings.usePageContent && (await hasPageAccess())) {

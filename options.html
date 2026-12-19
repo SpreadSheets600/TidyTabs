@@ -163,6 +163,15 @@
 						</div>
 						<input type="checkbox" role="switch" id="usePageContent" />
 					</label>
+					<label class="row" for="rememberGroups">
+						<span class="row-icon"><i data-lucide="bookmark"></i></span>
+						<div class="row-text">
+							<p>Remember my groups</p>
+							<small>Remembers the name and a few tabs of each named group, so matching tabs go back into a group with that name after you close it. Kept in this browser only, and cleared when you turn this off.</small>
+						</div>
+						<input type="checkbox" role="switch" id="rememberGroups" />
+					</label>
+					<ul id="rememberedList" class="item-list"></ul>
 					<div class="row">
 						<span class="row-icon"><i data-lucide="layers"></i></span>
 						<div class="row-text">
@@ -205,11 +214,12 @@
 						<span class="row-icon"><i data-lucide="eye"></i></span>
 						<div class="row-text">
 							<p>Mode</p>
-							<small>Review groups first, or apply them right away</small>
+							<small>Review groups first, apply them right away, or only suggest tabs for your named groups (Built-in)</small>
 						</div>
 						<select id="defaultMode">
 							<option value="preview">Preview first</option>
 							<option value="instant">Apply instantly</option>
+							<option value="suggest">Suggest for my groups</option>
 						</select>
 					</div>
 					<label class="row" for="respectPinned">
