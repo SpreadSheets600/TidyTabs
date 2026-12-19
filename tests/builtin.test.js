@@ -84,7 +84,7 @@ describe("builtin grouping", () => {
 
 	it("adds a new tab to an open named group in its window, and the group keeps its name", async () => {
 		const existing = [{ groupId: 7, label: "Trip", tabs: [t(20, "Goa beach resorts", "booking.com/goa"), t(21, "Goa shacks", "tripadvisor.in/goa")] }];
-		const fresh = [t(10, "Goa food guide", "lonelyplanet.com/goa"), t(11, "Goa nightlife", "lonelyplanet.com/goa-night", { windowId: 2 }), t(12, "Quarterly tax guide", "irs.gov/forms")];
+		const fresh = [t(10, "Goa food guide", "lonelyplanet.com/goa"), t(11, "Goa nightlife", "roughguides.com/goa", { windowId: 2 }), t(12, "Quarterly tax guide", "irs.gov/forms")];
 		const { groups } = await groupTabsBuiltin(fresh, { embed, existing });
 		expect(groups.find((g) => g.groupId === 7)).toEqual({ label: "Trip", groupId: 7, tabIds: [10] });
 	});
@@ -96,6 +96,17 @@ describe("builtin grouping", () => {
 		expect(back.groups[0]).toEqual({ label: "Trip", groupId: undefined, tabIds: [10, 11] });
 		const one = await groupTabsBuiltin([goa[0], goa[2]], { embed, existing });
 		expect(one.groups.find((g) => g.label === "Trip")).toBeUndefined();
+	});
+
+	it("puts a tab back in the group you put it in, and otherwise lets it follow its closest match", async () => {
+		const vectors = { notes: [1, 0, 0], issues: [0.8, 0.6, 0], pulls: [0.8, 0.6, 0], other: [0, 0, 1] };
+		const own = async (texts) => texts.map((x) => vectors[Object.keys(vectors).find((w) => x.toLowerCase().includes(w))]);
+		const existing = [{ label: "Project", tabs: [t(-1, "notes", "a.com/notes"), t(-2, "other", "b.com/kept")] }];
+		const fresh = [t(1, "issues", "c.com/issues"), t(2, "pulls", "c.com/pulls"), t(3, "other", "b.com/kept"), t(4, "other", "d.com/x")];
+		const { groups } = await groupTabsBuiltin(fresh, { embed: own, existing });
+		// 3 was in the group before; 1 and 2 are closest to each other, so they form their own group.
+		expect(groups.find((g) => g.label === "Project").tabIds).toContain(3);
+		expect(groups.find((g) => g.tabIds.includes(1)).tabIds).toEqual([1, 2]);
 	});
 
 	it("only suggests tabs for existing groups when suggestOnly is set", async () => {
