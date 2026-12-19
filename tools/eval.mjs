@@ -17,7 +17,7 @@ const embed = async (texts) => (await extractor(texts, { pooling: "mean", normal
 const name = async (keywords, titles) => {
 	const prompt = topicPrompt(keywords, titles);
 	if (process.env.EVAL_VERBOSE) console.log("prompt:", JSON.stringify(prompt));
-	return cleanName((await namer(prompt, { max_new_tokens: 12 }))[0].generated_text);
+	return cleanName((await namer(prompt, { max_length: 6 }))[0].generated_text);
 };
 
 let failed = 0;
