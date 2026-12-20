@@ -45,15 +45,14 @@ describe("layered grouping", () => {
 		expect(seen[0].words[0]).toBe("goa");
 	});
 
-	it("groups leftover tabs from one site under the site, and leaves a lone tab in Other", async () => {
+	it("leaves tabs that only share a site, and nothing else, in Other sorted by site", async () => {
 		const vectors = { goa: [1, 0, 0, 0], feed: [0, 1, 0, 0], release: [0, 0, 1, 0], tax: [0, 0, 0, 1] };
 		const apart = async (texts) => texts.map((x) => vectors[Object.keys(vectors).find((w) => x.toLowerCase().includes(w))] || [0.5, 0.5, 0.5, 0.5]);
 		const strays = [t(1, "Goa beach", "booking.com"), t(2, "Goa food", "zomato.com"), t(3, "Feed", "github.com/"), t(4, "Release notes", "github.com/x/y/releases"), t(5, "Quarterly tax guide", "irs.gov")];
 		const { groups } = await groupTabs(strays, { embed: apart });
 		expect(groups.map((g) => [g.label, g.tabIds])).toEqual([
 			["Goa", [1, 2]],
-			["Github", [3, 4]],
-			["Other", [5]],
+			["Other", [3, 4, 5]],
 		]);
 	});
 
