@@ -83,6 +83,20 @@ describe("layered grouping", () => {
 		expect(debug.tabs.map((x) => x.category)).toEqual(["Docs", "Video", "Video", "Shopping"]);
 	});
 
+	it("ties a site to a repository that carries the site's name", async () => {
+		const tabs = [
+			t(1, "Markverse - Rust editor", "markverse.cc"),
+			t(2, "markverse-app/markverse: native editor", "github.com/markverse-app/markverse"),
+			t(3, "Markverse docs comparison", "markverse.cc/docs/comparison"),
+			t(4, "Awesome Rust editor", "github.com/zed-industries/awesome-rust"),
+			t(5, "Rust editor list", "github.com/someone/editors"),
+		];
+		const { groups } = await groupTabs(tabs, { embed: async (texts) => texts.map(() => [0.577, 0.577, 0.577]) });
+		const of = (id) => groups.find((g) => g.tabIds.includes(id));
+		expect(of(1)).toBe(of(2));
+		expect(of(1)).toBe(of(3));
+	});
+
 	it("does not treat two apps on one domain as the same site", async () => {
 		const sameDomain = [t(1, "Goa notes", "docs.google.com/d/1"), t(2, "Inbox", "mail.google.com/mail")];
 		const { debug } = await groupTabs(sameDomain, { embed });
