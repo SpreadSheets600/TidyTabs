@@ -97,16 +97,16 @@ describe("layered grouping", () => {
 		expect(debug.tabs.map((x) => x.category)).toEqual(["Docs", "Mail"]);
 	});
 
-	it("falls back to the site when the topic model's name is gibberish", async () => {
+	it("falls back to the top keyword when the topic model's name is gibberish", async () => {
 		const sameSite = [t(1, "Goa page one", "example.org/a"), t(2, "Goa page two", "example.org/b")];
 		const { groups } = await groupTabs(sameSite, { embed, name: async () => "xzqvk" });
-		expect(groups[0].label).toBe("Example");
+		expect(groups[0].label).toBe("Goa");
 	});
 
-	it("keeps repository tabs together and sorts Other by domain", async () => {
+	it("names tabs of one repository after it and sorts Other by domain", async () => {
 		const repo = [t(1, "Issues", "github.com/me/app/issues"), t(2, "Pulls", "github.com/me/app/pulls"), t(3, "zeta", "z.com"), t(4, "alpha", "a.com")];
 		const { groups } = await groupTabs(repo, { embed: async (x) => x.map((_, i) => [0, 1, 2, 3].map((d) => Number(d === i))) });
-		expect(groups).toEqual([{ label: "Github", tabIds: [1, 2] }, { label: "Other", tabIds: [4, 3] }]);
+		expect(groups).toEqual([{ label: "App", tabIds: [1, 2] }, { label: "Other", tabIds: [4, 3] }]);
 	});
 
 	it("leaves out a description that several tabs share", async () => {
