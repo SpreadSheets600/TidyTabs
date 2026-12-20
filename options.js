@@ -4,7 +4,6 @@ import { callLocal, listLocalModels, normalizeBaseUrl } from "./lib/local.js";
 import { renderIcons } from "./lib/icons.js";
 import { MODEL, downloadModel, isModelDownloaded } from "./lib/embed.js";
 import { clearPageCache, hasPageAccess, requestPageAccess } from "./lib/pagemeta.js";
-import { getRememberedGroups, forgetGroup, clearRememberedGroups } from "./lib/memory.js";
 
 const browserAPI = globalThis.browser || globalThis.chrome;
 
@@ -16,8 +15,6 @@ const elements = {
 	modelProgress: document.getElementById("modelProgress"),
 	downloadModelBtn: document.getElementById("downloadModelBtn"),
 	usePageContent: document.getElementById("usePageContent"),
-	rememberGroups: document.getElementById("rememberGroups"),
-	rememberedList: document.getElementById("rememberedList"),
 	minGroupSize: document.getElementById("minGroupSize"),
 	maxGroupSize: document.getElementById("maxGroupSize"),
 	builtinStatus: document.getElementById("builtinStatus"),
@@ -90,8 +87,6 @@ async function init() {
 	elements.defaultMode.value = settings.mode || "preview";
 
 	elements.usePageContent.checked = settings.usePageContent === true && (await hasPageAccess());
-	elements.rememberGroups.checked = settings.rememberGroups;
-	await renderRemembered();
 	elements.minGroupSize.value = settings.minGroupSize;
 	elements.maxGroupSize.value = settings.maxGroupSize;
 	await refreshModelStatus();
@@ -178,45 +173,6 @@ async function handlePageContentChange() {
 	await saveSettings({ usePageContent: granted });
 	if (!granted) await clearPageCache();
 	if (wanted && !granted) setStatus(elements.builtinStatus, "Permission was not granted", "error");
-}
-
-async function handleRememberGroupsChange() {
-	const remember = elements.rememberGroups.checked;
-	await saveSettings({ rememberGroups: remember });
-	if (!remember) await clearRememberedGroups();
-	await renderRemembered();
-}
-
-async function renderRemembered() {
-	const groups = await getRememberedGroups();
-	if (groups.length === 0) {
-		elements.rememberedList.innerHTML = elements.rememberGroups.checked ? '<li class="empty">Name a tab group and it shows up here.</li>' : "";
-		return;
-	}
-	elements.rememberedList.innerHTML = groups
-		.map((group) => {
-			const sites = [...new Set(group.tabs.map((t) => new URL(t.url).hostname.replace(/^www\./, "")))].join(", ");
-			return `
-      <li data-name="${escapeHtml(group.label)}">
-        <i data-lucide="boxes"></i>
-        <div>
-          <strong>${escapeHtml(group.label)}</strong>
-          <small>${escapeHtml(sites)}</small>
-        </div>
-        <div class="item-actions">
-          <button class="ghost forget-group" aria-label="Forget ${escapeHtml(group.label)}"><i data-lucide="trash"></i> Forget</button>
-        </div>
-      </li>
-    `;
-		})
-		.join("");
-	renderIcons(elements.rememberedList);
-	elements.rememberedList.querySelectorAll(".forget-group").forEach((btn) => {
-		btn.addEventListener("click", async (e) => {
-			await forgetGroup(e.target.closest("[data-name]").dataset.name);
-			await renderRemembered();
-		});
-	});
 }
 
 async function handleRunDebug() {
@@ -580,7 +536,6 @@ function attachEventListeners() {
 	elements.copyDebugBtn.addEventListener("click", handleCopyDebug);
 	elements.downloadModelBtn.addEventListener("click", handleDownloadModel);
 	elements.usePageContent.addEventListener("change", handlePageContentChange);
-	elements.rememberGroups.addEventListener("change", handleRememberGroupsChange);
 	elements.minGroupSize.addEventListener("change", handleGroupSizeChange);
 	elements.maxGroupSize.addEventListener("change", handleGroupSizeChange);
 	elements.saveLocalBtn.addEventListener("click", handleSaveLocal);

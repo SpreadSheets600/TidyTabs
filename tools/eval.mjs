@@ -4,7 +4,7 @@
 // EVAL_VERBOSE=1 prints each topic-model prompt. Add a window by saving Settings → Debug (redact personal details) as a fixture.
 import { readFileSync, readdirSync } from "node:fs";
 import { pipeline, env } from "@huggingface/transformers";
-import { groupTabsBuiltin } from "../lib/builtin.js";
+import { groupTabs } from "../lib/engine.js";
 import { MODEL, TOPIC_MODEL, MODEL_REVISION, TOPIC_REVISION, topicPrompt, cleanName } from "../lib/models.js";
 
 const dir = "tests/fixtures";
@@ -24,7 +24,7 @@ let failed = 0;
 for (const file of files) {
 	const { tabs, together = [] } = JSON.parse(readFileSync(file, "utf-8"));
 	const input = tabs.map((tab, i) => ({ windowId: 1, index: i, ...tab, domain: new URL(tab.url).hostname }));
-	const { groups, debug } = await groupTabsBuiltin(input, { embed, name });
+	const { groups, debug } = await groupTabs(input, { embed, name });
 	console.log(`\n${file} (threshold ${debug.mergeThreshold})`);
 	for (const g of groups) console.log(`  ${g.label.padEnd(24)} ${g.tabIds.length} tabs: ${g.tabIds.map((id) => input.find((t) => t.id === id).title.slice(0, 26)).join(" | ")}`);
 
