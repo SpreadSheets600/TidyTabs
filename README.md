@@ -24,9 +24,7 @@
 - Groups the tabs in this window, or every window, by what you are working on.
 - Shows the suggested groups first, so you can apply them or try again.
 - Runs on a schedule if you want it to, and from the right-click menu.
-- Leaves pinned tabs and existing groups alone when you ask it to. With Built-in, new tabs can join a named group they fit.
-- **Suggest** mode (Built-in): never makes up groups. It only suggests tabs that fit one of your named groups, or a group you had before, each with its own Add button. With auto-organize on, a badge on the toolbar icon counts them instead of moving tabs.
-- Remembers your named groups (Built-in, kept in the browser), so matching tabs get the same group name after you close it. **Settings → Built-in model** lists them, with a Forget button for each.
+- Leaves pinned tabs and existing groups alone when you ask it to.
 - Lets you edit the prompt and save variations of it.
 
 ## Choose where the model runs
@@ -35,13 +33,20 @@ Pick a provider in **Settings → Provider**.
 
 | Provider | Setup | Your tabs go to |
 | --- | --- | --- |
-| **Built-in** | None. Press **Download** in Settings once to fetch the model. | Nowhere. Two small models by Mozilla ([smart-tab-embedding](https://huggingface.co/Mozilla/smart-tab-embedding) and [smart-tab-topic](https://huggingface.co/Mozilla/smart-tab-topic), about 80 MB) are downloaded from Hugging Face once, then run in the browser. |
+| **Built-in** | None. Press **Download** in Settings once to fetch the model. | Nowhere. Two small models ([bge-small](https://huggingface.co/Xenova/bge-small-en-v1.5) for comparing tabs and Mozilla's [smart-tab-topic](https://huggingface.co/Mozilla/smart-tab-topic) for names, about 90 MB) are downloaded from Hugging Face once, then run in the browser. |
 | **Local server** | Run [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai), press **Load models**, pick one. | Your own machine. |
 | **OpenRouter** | Paste a key from [openrouter.ai/keys](https://openrouter.ai/keys). | OpenRouter and the model you choose. |
 
 For Ollama, start the server with `OLLAMA_ORIGINS="chrome-extension://*" ollama serve` so the extension may connect. A 3B+ instruct model such as `qwen2.5:3b` works well.
 
-Built-in works the way Firefox's smart tab groups do. It drops a short site name from the end of each title (" - Google Search"), embeds the titles with Mozilla's embedding model, and groups tabs using the scoring model Mozilla trained on title and site similarity. Each group is then named by Mozilla's topic model from its most distinctive words and a few of its titles. There are no extra rules on top. **Settings → Debug** shows what it compared and the score of each tab's closest match. A tab left out of every group joins the group holding its closest match, and tabs that still fit nowhere but share a site are grouped under that site. Until the models are downloaded, or if they can't load, tabs are grouped by site.
+Built-in groups in layers, then merges:
+
+1. **Category**: a broad kind of page (Video, Code, Docs, Mail, Shopping...). Known sites are placed by a built-in table (`lib/categories.js`); other tabs by how close their title is to each category.
+2. **Site**: tabs of one site inside a category.
+3. **Topic**: inside each site, titles are embedded with [bge-small](https://huggingface.co/BAAI/bge-small-en-v1.5), and tabs are clustered when their titles are unusually close for this window, share rare words in title and URL, or share a URL scope. Tabs of one GitHub repository always stay together.
+4. **Merge**: topic clusters from different sites and categories that cover the same subject become one group, so software-engineering videos on YouTube join your software-engineering notes in Docs.
+
+Each group is named by Mozilla's [smart-tab-topic](https://huggingface.co/Mozilla/smart-tab-topic) model. If the name looks like gibberish, the group takes its site's name or its top keyword. Tabs that fit nothing are grouped under their site, or listed under **Other** sorted by site. **Settings → Debug** shows each tab's category and the groups' scores. Until the models are downloaded, or if they can't load, tabs are grouped by site.
 
 Turn on **Read page details** in Settings to let it use each page's description, keywords and headings, which helps with tabs whose titles say little. That asks for access to the pages you have open. The details are read in your browser and never sent anywhere. Short summaries of the pages you visit (not private windows) are kept in the extension's local storage so unloaded tabs can still be grouped, and are deleted when you turn the setting off.
 

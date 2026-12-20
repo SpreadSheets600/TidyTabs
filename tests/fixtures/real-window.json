@@ -1,0 +1,462 @@
+{
+ "description": "A real window: GitHub across many repos, a personal site, Cloudflare, Mozilla research, redacted",
+ "tabs": [
+  {
+   "id": 829,
+   "title": "Tiny Grammar Checkers - Google Gemini",
+   "url": "https://gemini.google.com/app/x1"
+  },
+  {
+   "id": 830,
+   "title": "Firefox Features — Firefox.com",
+   "url": "https://www.firefox.com/en-US/features/all/"
+  },
+  {
+   "id": 831,
+   "title": "Compare AI Models: Pricing, Context & Benchmarks | OpenRouter",
+   "url": "https://openrouter.ai/models"
+  },
+  {
+   "id": 833,
+   "title": "How to import your Arc data into Firefox — Firefox.com",
+   "url": "https://www.firefox.com/en-US/blog/how-to-import-arc-data-into-firefox/"
+  },
+  {
+   "id": 892,
+   "title": "wrangler install - Google Search",
+   "url": "https://www.google.com/search"
+  },
+  {
+   "id": 893,
+   "title": "Freemium | Dank Memer",
+   "url": "https://dankmemer.lol/freemium"
+  },
+  {
+   "id": 827,
+   "title": "Google Antigravity authentication",
+   "url": "https://antigravity.google/oauth-callback"
+  },
+  {
+   "id": 5005,
+   "title": "Security Verification | LinkedIn",
+   "url": "https://www.linkedin.com/checkpoint/challengesV3/x"
+  },
+  {
+   "id": 872,
+   "title": "How Shorekeeper Made Me Secure Boot Linux | SpreadSheets600",
+   "url": "https://blogs.spreadsheets600.xyz/blog/2026-10-21-how-shorekeeper-made-me-secure-boot-linux/"
+  },
+  {
+   "id": 901,
+   "title": "127.0.0.1:27641/callback?code=X",
+   "url": "http://127.0.0.1:27641/callback"
+  },
+  {
+   "id": 847,
+   "title": "(19) accessing internet with sound only - YouTube",
+   "url": "https://www.youtube.com/watch"
+  },
+  {
+   "id": 891,
+   "title": "spreadsheets600.xyz | 521: Web server is down",
+   "url": "https://api.spreadsheets600.xyz/"
+  },
+  {
+   "id": 898,
+   "title": "zeron wsl - Google Search",
+   "url": "https://www.google.com/search"
+  },
+  {
+   "id": 832,
+   "title": "accordproject/apap: Accord Project Agreement Protocol. Agreement Runtime and MCP Server",
+   "url": "https://github.com/accordproject/apap"
+  },
+  {
+   "id": 843,
+   "title": "Agents · hainguyents13/mechvibes",
+   "url": "https://github.com/hainguyents13/mechvibes/agents"
+  },
+  {
+   "id": 845,
+   "title": "Issues · hainguyents13/mechvibes",
+   "url": "https://github.com/hainguyents13/mechvibes/issues"
+  },
+  {
+   "id": 5009,
+   "title": "Merge Agent Crew into main (#902) · SammySN-car/SE-SEP2026-Team-054@40b28ed",
+   "url": "https://github.com/SammySN-car/SE-SEP2026-Team-054/commit/40b28ed"
+  },
+  {
+   "id": 889,
+   "title": "Your Repositories",
+   "url": "https://github.com/SpreadSheets600"
+  },
+  {
+   "id": 844,
+   "title": "Pull requests · hainguyents13/mechvibes",
+   "url": "https://github.com/hainguyents13/mechvibes/pulls"
+  },
+  {
+   "id": 868,
+   "title": "Your Repositories",
+   "url": "https://github.com/SpreadSheets600"
+  },
+  {
+   "id": 899,
+   "title": "Release v0.3.33 · zeronsh/zeron",
+   "url": "https://github.com/zeronsh/zeron/releases/tag/v0.3.33"
+  },
+  {
+   "id": 846,
+   "title": "xpprativa/xpprativa.github.io",
+   "url": "https://github.com/xpprativa/xpprativa.github.io"
+  },
+  {
+   "id": 848,
+   "title": "fix: better spell check for swapped letters, glued words and learned typos by SpreadSheets600 · Pull Request #83 · SpreadSheets600/Typeahead",
+   "url": "https://github.com/SpreadSheets600/Typeahead/pull/83"
+  },
+  {
+   "id": 895,
+   "title": "feat: a Suggestions switch that turns them off completely by SpreadSheets600 · Pull Request #90 · SpreadSheets600/Typeahead",
+   "url": "https://github.com/SpreadSheets600/Typeahead/pull/90"
+  },
+  {
+   "id": 5011,
+   "title": "Release v0.4.0 · SpreadSheets600/Typeahead",
+   "url": "https://github.com/SpreadSheets600/Typeahead/releases/tag/v0.4.0"
+  },
+  {
+   "id": 849,
+   "title": "hainguyents13/mechvibes: The official Mechvibes app: mechanical keyboard and mouse sounds for every keystroke and click, on Windows, macOS and Linux. Built with Rust and Dioxus.",
+   "url": "https://github.com/hainguyents13/mechvibes"
+  },
+  {
+   "id": 850,
+   "title": "hainguyents13/mechvibes: The official Mechvibes app: mechanical keyboard and mouse sounds for every keystroke and click, on Windows, macOS and Linux. Built with Rust and Dioxus.",
+   "url": "https://github.com/hainguyents13/mechvibes"
+  },
+  {
+   "id": 900,
+   "title": "Installed GitHub App - Zeronsh",
+   "url": "https://github.com/settings/installations/195096218"
+  },
+  {
+   "id": 834,
+   "title": "Gallery — Susobhan Pradhan",
+   "url": "https://xpsniket.de5.net/gallery"
+  },
+  {
+   "id": 835,
+   "title": "Local Tab Categorization - Google Gemini",
+   "url": "https://gemini.google.com/app/c71a07e91fdf3f72"
+  },
+  {
+   "id": 838,
+   "title": "Mozilla/smart-tab-embedding · Hugging Face",
+   "url": "https://huggingface.co/Mozilla/smart-tab-embedding"
+  },
+  {
+   "id": 840,
+   "title": "how does firefox create tab groups using ai - Google Search",
+   "url": "https://www.google.com/search"
+  },
+  {
+   "id": 836,
+   "title": "Mozilla/smart-tab-embedding - Google Search",
+   "url": "https://www.google.com/search"
+  },
+  {
+   "id": 837,
+   "title": "Mozilla/smart-tab-topic - Google Search",
+   "url": "https://www.google.com/search"
+  },
+  {
+   "id": 839,
+   "title": "Mozilla/smart-tab-topic · Hugging Face",
+   "url": "https://huggingface.co/Mozilla/smart-tab-topic"
+  },
+  {
+   "id": 841,
+   "title": "Mozilla/smart-tab-topic · Hugging Face",
+   "url": "https://huggingface.co/Mozilla/smart-tab-topic"
+  },
+  {
+   "id": 918,
+   "title": "Sitemaps",
+   "url": "https://search.google.com/search-console/sitemaps"
+  },
+  {
+   "id": 940,
+   "title": "Profile · Settings - DEV Community",
+   "url": "https://dev.to/settings"
+  },
+  {
+   "id": 941,
+   "title": "Profile | Gravatar",
+   "url": "https://gravatar.com/profile/onboarding/verified-accounts/linkedin"
+  },
+  {
+   "id": 975,
+   "title": "Inbox (1,353) - user@example.com - Gmail",
+   "url": "https://mail.google.com/mail/u/0/"
+  },
+  {
+   "id": 842,
+   "title": "SpreadSheets600/TidyTabs: AI powered browser tab organization by topic, domain, and context using OpenRouter LLMS",
+   "url": "https://github.com/SpreadSheets600/TidyTabs"
+  },
+  {
+   "id": 858,
+   "title": "Home | SpreadSheets600 | user@example.com",
+   "url": "https://spreadsheets600.xyz/"
+  },
+  {
+   "id": 859,
+   "title": "Home | SpreadSheets600",
+   "url": "https://blogs.spreadsheets600.xyz/"
+  },
+  {
+   "id": 860,
+   "title": "Home | SpreadSheets600",
+   "url": "https://blogs.spreadsheets600.xyz/"
+  },
+  {
+   "id": 869,
+   "title": "Home | SpreadSheets600",
+   "url": "https://blogs.spreadsheets600.xyz/"
+  },
+  {
+   "id": 907,
+   "title": "SpreadSheets600 (Soham Maity)",
+   "url": "https://github.com/SpreadSheets600"
+  },
+  {
+   "id": 861,
+   "title": "Workers & Pages | SpreadSheets600 | Cloudflare",
+   "url": "https://dash.cloudflare.com/ACCT/workers-and-pages"
+  },
+  {
+   "id": 862,
+   "title": "Workers & Pages | SpreadSheets600 | Cloudflare",
+   "url": "https://dash.cloudflare.com/ACCT/workers-and-pages"
+  },
+  {
+   "id": 863,
+   "title": "spreadsheets600-api-io | Workers & Pages | SpreadSheets600 | Cloudflare",
+   "url": "https://dash.cloudflare.com/ACCT/workers/services/view/spreadsheets600-api-io/production"
+  },
+  {
+   "id": 864,
+   "title": "spreadsheets600-github-io | Workers & Pages | SpreadSheets600 | Cloudflare",
+   "url": "https://dash.cloudflare.com/ACCT/pages/view/spreadsheets600-github-io/domains"
+  },
+  {
+   "id": 929,
+   "title": "SpreadSheets600 (Soham Maity)",
+   "url": "https://github.com/SpreadSheets600"
+  },
+  {
+   "id": 867,
+   "title": "SpreadSheets600/spreadsheets600.api.io: Personal profile API on Cloudflare Workers (Python): GitHub, WakaTime, Steam, Spotify, AniList and Discord data, plus live README cards",
+   "url": "https://github.com/SpreadSheets600/spreadsheets600.api.io"
+  },
+  {
+   "id": 890,
+   "title": "SpreadSheets600/spreadsheets600.api.io: Personal profile API on Cloudflare Workers (Python): GitHub, WakaTime, Steam, Spotify, AniList and Discord data, plus live README cards",
+   "url": "https://github.com/SpreadSheets600/spreadsheets600.api.io"
+  },
+  {
+   "id": 896,
+   "title": "SpreadSheets600/SpreadSheets600",
+   "url": "https://github.com/SpreadSheets600/SpreadSheets600"
+  },
+  {
+   "id": 851,
+   "title": "Mechvibes - Keyboard sounds and sound effects as you type",
+   "url": "https://mechvibes.com/"
+  },
+  {
+   "id": 852,
+   "title": "Free keyboard sound packs to try online and download - Mechvibes",
+   "url": "https://mechvibes.com/sound-packs"
+  },
+  {
+   "id": 853,
+   "title": "Taste Skill | The design skill for AI coding agents",
+   "url": "https://www.tasteskill.dev/"
+  },
+  {
+   "id": 854,
+   "title": "Prompt guide for Claude Code, Codex and Cursor | Taste Skill",
+   "url": "https://www.tasteskill.dev/guide"
+  },
+  {
+   "id": 855,
+   "title": "Leonxlnx/taste-skill: Agent skills that give coding agents taste: art direction, reference images and a browser check instead of generic AI pages",
+   "url": "https://github.com/Leonxlnx/taste-skill"
+  },
+  {
+   "id": 856,
+   "title": "Making Software: Neural nets and transformers.",
+   "url": "https://www.makingsoftware.com/chapters/neural-nets-and-transformers"
+  },
+  {
+   "id": 857,
+   "title": "Dev Environment - AI Engineering from Scratch",
+   "url": "https://aiengineeringfromscratch.com/learn/setup-and-tooling/dev-environment"
+  },
+  {
+   "id": 887,
+   "title": "github api - Google Search",
+   "url": "https://www.google.com/search"
+  },
+  {
+   "id": 903,
+   "title": "Download T3 Code for macOS, Windows, and Linux | T3 Code",
+   "url": "https://t3.codes/download"
+  },
+  {
+   "id": 865,
+   "title": "Soham Maity | SpreadSheets600",
+   "url": "http://localhost:4321/"
+  },
+  {
+   "id": 871,
+   "title": "Soham Maity | SpreadSheets600",
+   "url": "http://localhost:4321/"
+  },
+  {
+   "id": 873,
+   "title": "Soham Maity | SpreadSheets600",
+   "url": "https://spreadsheets600.xyz/"
+  },
+  {
+   "id": 894,
+   "title": "Soham Maity | SpreadSheets600",
+   "url": "https://spreadsheets600.xyz/"
+  },
+  {
+   "id": 897,
+   "title": "Soham Maity | SpreadSheets600",
+   "url": "https://spreadsheets600.xyz/"
+  },
+  {
+   "id": 908,
+   "title": "Soham Maity | SpreadSheets600",
+   "url": "https://spreadsheets600.xyz/"
+  },
+  {
+   "id": 866,
+   "title": "Projects | SpreadSheets600",
+   "url": "https://spreadsheets600.xyz/projects/"
+  },
+  {
+   "id": 870,
+   "title": "Projects | SpreadSheets600",
+   "url": "https://spreadsheets600.xyz/projects/"
+  },
+  {
+   "id": 882,
+   "title": "add www to domain cloudflare - Google Search",
+   "url": "https://www.google.com/search"
+  },
+  {
+   "id": 883,
+   "title": "How to add www. record? - Application Performance / DNS & Network - Cloudflare Community",
+   "url": "https://community.cloudflare.com/t/how-to-add-www-record/211938"
+  },
+  {
+   "id": 964,
+   "title": "DNS | Records | spreadsheets600.xyz | SpreadSheets600 | Cloudflare",
+   "url": "https://dash.cloudflare.com/ACCT/spreadsheets600.xyz/dns/records"
+  },
+  {
+   "id": 874,
+   "title": "Connect | SpreadSheets600",
+   "url": "http://localhost:4321/connect"
+  },
+  {
+   "id": 875,
+   "title": "Links | SpreadSheets600",
+   "url": "http://localhost:4322/links"
+  },
+  {
+   "id": 5004,
+   "title": "Connect | SpreadSheets600",
+   "url": "https://spreadsheets600.xyz/connect/"
+  },
+  {
+   "id": 879,
+   "title": "xpprativa (Prativa Dey)",
+   "url": "https://github.com/xpprativa"
+  },
+  {
+   "id": 880,
+   "title": "xpprativa",
+   "url": "https://xpprativa.github.io/"
+  },
+  {
+   "id": 888,
+   "title": "REST API endpoints for users - GitHub Docs",
+   "url": "https://docs.github.com/en/rest/users/users"
+  },
+  {
+   "id": 905,
+   "title": "OAuth application authorized",
+   "url": "https://github.com/login/oauth/authorize"
+  },
+  {
+   "id": 902,
+   "title": "T3 Code",
+   "url": "https://app.t3.codes/"
+  },
+  {
+   "id": 904,
+   "title": "T3 Code (Beta)",
+   "url": "http://127.0.0.1:3773/pair"
+  }
+ ],
+ "together": [
+  [
+   843,
+   845,
+   844,
+   849,
+   850
+  ],
+  [
+   848,
+   895,
+   5011
+  ],
+  [
+   861,
+   862,
+   863,
+   864
+  ],
+  [
+   853,
+   854,
+   855
+  ],
+  [
+   873,
+   894,
+   897,
+   908
+  ],
+  [
+   867,
+   890
+  ],
+  [
+   836,
+   837,
+   838,
+   839,
+   841
+  ]
+ ]
+}

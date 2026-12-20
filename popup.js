@@ -20,7 +20,6 @@ const elements = {
 	scopeAll: document.getElementById("scopeAll"),
 	modePreview: document.getElementById("modePreview"),
 	modeInstant: document.getElementById("modeInstant"),
-	modeSuggest: document.getElementById("modeSuggest"),
 
 	// Auto-organize
 	autoOrganizeToggle: document.getElementById("autoOrganizeToggle"),
@@ -70,12 +69,6 @@ async function init() {
 
 	document.addEventListener("keydown", handleKeydown);
 
-	// Suggestions are cheap to look at, so they are ready when the popup opens.
-	if (isSuggesting() && isProviderConfigured(currentSettings)) await handleOrganize();
-}
-
-function isSuggesting() {
-	return currentSettings.mode === "suggest";
 }
 
 function styleToggleButton(button, active) {
@@ -91,9 +84,6 @@ function updateControls() {
 
 	styleToggleButton(elements.modePreview, currentSettings.mode === "preview");
 	styleToggleButton(elements.modeInstant, currentSettings.mode === "instant");
-	styleToggleButton(elements.modeSuggest, isSuggesting());
-	elements.organizeLabel.textContent = isSuggesting() ? "Suggest tabs" : "Organize tabs";
-
 }
 
 const PROVIDERS = {
@@ -158,43 +148,20 @@ function showSuccess(message) {
 	}, 3000);
 }
 
-// In suggest mode each group is a suggestion with its own Add button: tabs joining an open group,
-// or a group the user had before and closed (no groupId).
 function renderPreview(groups) {
-	const suggesting = isSuggesting();
 	previewGroups = groups;
 	elements.previewContent.innerHTML = "";
-	elements.previewTitle.textContent = suggesting ? "Tabs that fit your groups" : "Suggested groups";
-	elements.applyLabel.textContent = suggesting ? "Add all" : "Apply";
-	elements.editBtn.classList.toggle("hidden", suggesting);
 
 	groups.forEach((group) => {
 		const color = getColorForGroup(group.label);
-		const count = group.tabIds.length;
-		const countText = !suggesting ? `${count} tabs` : group.groupId === undefined ? `New group, ${count} tabs` : `+${count} ${count === 1 ? "tab" : "tabs"}`;
 		const item = document.createElement("li");
 		item.innerHTML = `
 		  <span class="group-chip" style="--chip: var(--group-${color})">${escapeHtml(group.label)}</span>
-		  <span class="group-count">${countText}</span>
+		  <span class="group-count">${group.tabIds.length} tabs</span>
 		`;
-
-		if (group.tabs) {
-			const titles = group.tabs.map((t) => t.title).join("\n");
-			item.title = titles;
-		}
-
-		if (suggesting) {
-			const add = document.createElement("button");
-			add.className = "icon-btn";
-			add.setAttribute("aria-label", `Add to ${group.label}`);
-			add.innerHTML = '<i data-lucide="plus"></i>';
-			add.addEventListener("click", () => handleApply([group]));
-			item.appendChild(add);
-		}
-
+		if (group.tabs) item.title = group.tabs.map((t) => t.title).join("\n");
 		elements.previewContent.appendChild(item);
 	});
-	renderIcons(elements.previewContent);
 
 	elements.previewSection.classList.remove("hidden");
 }
@@ -206,7 +173,7 @@ function escapeHtml(text) {
 }
 
 async function handleOrganize() {
-	showLoading(true, isSuggesting() ? "Finding tabs for your groups…" : undefined);
+	showLoading(true);
 	hidePreview();
 
 	try {
@@ -226,10 +193,7 @@ async function handleOrganize() {
 			return;
 		}
 
-		if (response.suggestions) {
-			if (response.suggestions.length > 0) renderPreview(response.suggestions);
-			else showSuccess("Nothing new fits your groups");
-		} else if (response.preview) {
+		if (response.preview) {
 			renderPreview(response.groups);
 		} else if (response.applied) {
 			showSuccess(`Created ${response.groupsCreated} groups with ${response.tabsGrouped} tabs`);
@@ -241,7 +205,8 @@ async function handleOrganize() {
 	}
 }
 
-async function handleApply(groups = previewGroups) {
+async function handleApply() {
+	const groups = previewGroups;
 	if (!groups) return;
 
 	showLoading(true, "Applying groups...");
@@ -261,11 +226,6 @@ async function handleApply(groups = previewGroups) {
 		}
 
 		await updateStats();
-		if (isSuggesting()) {
-			// Refreshes what's left to suggest, and the badge.
-			await handleOrganize();
-			return;
-		}
 		showSuccess(`Created ${response.groupsCreated} groups with ${response.tabsGrouped} tabs`);
 	} catch (error) {
 		showLoading(false);
@@ -326,8 +286,6 @@ async function handleModeChange(mode) {
 	await saveSettings({ mode });
 	updateControls();
 	hidePreview();
-	if (isSuggesting()) await handleOrganize();
-	else await browserAPI.action.setBadgeText({ text: "" });
 }
 
 async function handleAutoOrganizeToggle() {
@@ -407,7 +365,6 @@ function attachEventListeners() {
 	// Mode toggles
 	elements.modePreview.addEventListener("click", () => handleModeChange("preview"));
 	elements.modeInstant.addEventListener("click", () => handleModeChange("instant"));
-	elements.modeSuggest.addEventListener("click", () => handleModeChange("suggest"));
 
 	// Auto-organize toggle
 	elements.autoOrganizeToggle.addEventListener("change", handleAutoOrganizeToggle);
@@ -420,7 +377,7 @@ function attachEventListeners() {
 
 	// Preview actions
 	elements.closePreviewBtn.addEventListener("click", hidePreview);
-	elements.applyBtn.addEventListener("click", () => handleApply());
+	elements.applyBtn.addEventListener("click", handleApply);
 	elements.editBtn.addEventListener("click", () => browserAPI.runtime.openOptionsPage());
 
 	// API key warning
