@@ -33,7 +33,7 @@ Pick a provider in **Settings → Provider**.
 
 | Provider | Setup | Your tabs go to |
 | --- | --- | --- |
-| **Built-in** | None. Press **Download** in Settings once to fetch the model. | Nowhere. Two small models by Mozilla ([smart-tab-embedding](https://huggingface.co/Mozilla/smart-tab-embedding) and [smart-tab-topic](https://huggingface.co/Mozilla/smart-tab-topic), about 80 MB) are downloaded from Hugging Face once, then run in the browser. |
+| **Built-in** | None. Press **Download** in Settings once to fetch the model. | Nowhere. Two small models ([bge-small](https://huggingface.co/Xenova/bge-small-en-v1.5) for comparing tabs and Mozilla's [smart-tab-topic](https://huggingface.co/Mozilla/smart-tab-topic) for names, about 90 MB) are downloaded from Hugging Face once, then run in the browser. |
 | **Local server** | Run [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai), press **Load models**, pick one. | Your own machine. |
 | **OpenRouter** | Paste a key from [openrouter.ai/keys](https://openrouter.ai/keys). | OpenRouter and the model you choose. |
 
@@ -43,7 +43,7 @@ Built-in groups in layers, then merges:
 
 1. **Category**: a broad kind of page (Video, Code, Docs, Mail, Shopping...). Known sites are placed by a built-in table (`lib/categories.js`); other tabs by how close their title is to each category.
 2. **Site**: tabs of one site inside a category.
-3. **Topic**: inside each site, titles are embedded with Mozilla's [smart-tab-embedding](https://huggingface.co/Mozilla/smart-tab-embedding) and clustered with the pair-scoring model Mozilla trained for Firefox. Tabs of one GitHub repository always stay together.
+3. **Topic**: inside each site, titles are embedded with [bge-small](https://huggingface.co/BAAI/bge-small-en-v1.5), and tabs are clustered when their titles are unusually close for this window, share rare words in title and URL, or share a URL scope. Tabs of one GitHub repository always stay together.
 4. **Merge**: topic clusters from different sites and categories that cover the same subject become one group, so software-engineering videos on YouTube join your software-engineering notes in Docs.
 
 Each group is named by Mozilla's [smart-tab-topic](https://huggingface.co/Mozilla/smart-tab-topic) model. If the name looks like gibberish, the group takes its site's name or its top keyword. Tabs that fit nothing are grouped under their site, or listed under **Other** sorted by site. **Settings → Debug** shows each tab's category and the groups' scores. Until the models are downloaded, or if they can't load, tabs are grouped by site.

@@ -45,14 +45,6 @@ describe("layered grouping", () => {
 		expect(seen[0].words[0]).toBe("goa");
 	});
 
-	it("moves a tab left out of every group into the group holding its closest match", async () => {
-		const vectors = { notes: [1, 0, 0], video: [0.7, 0, -0.714], slides: [0.5, 0, 0.866], other: [0, 1, 0] };
-		const spaced = async (texts) => texts.map((x) => vectors[x] || [0, 0, 0]);
-		const loose = [t(1, "notes", "a.com"), t(2, "video", "b.com"), t(3, "slides", "c.com"), t(4, "other", "d.com")];
-		const { groups } = await groupTabs(loose, { embed: spaced });
-		expect(groups.map((g) => g.tabIds)).toEqual([[1, 2, 3], [4]]);
-	});
-
 	it("groups leftover tabs from one site under the site, and leaves a lone tab in Other", async () => {
 		const vectors = { goa: [1, 0, 0, 0], feed: [0, 1, 0, 0], release: [0, 0, 1, 0], tax: [0, 0, 0, 1] };
 		const apart = async (texts) => texts.map((x) => vectors[Object.keys(vectors).find((w) => x.toLowerCase().includes(w))] || [0.5, 0.5, 0.5, 0.5]);
@@ -75,10 +67,11 @@ describe("layered grouping", () => {
 	});
 
 	it("honours the smallest and largest group size, and keeps labels unique", async () => {
-		const many = [1, 2, 3, 4, 5].map((id) => t(id, `Goa page ${id}`, `site${id}.com`));
+		const many = [1, 2, 3, 4, 5].map((id) => t(id, `Goa page ${id}`, `site${id}.com`)).concat([6, 7, 8].map((id) => t(id, `Tax page ${id}`, `site${id}.com`)));
 		const { groups } = await groupTabs(many, { embed, maxSize: 2 });
-		expect(groups.map((g) => g.tabIds.length)).toEqual([2, 2, 1]);
-		expect(new Set(groups.map((g) => g.label)).size).toBe(3);
+		expect(groups.every((g) => g.tabIds.length <= 2)).toBe(true);
+		expect(groups.flatMap((g) => g.tabIds).sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+		expect(new Set(groups.map((g) => g.label)).size).toBe(groups.length);
 		const strict = await groupTabs(tabs, { embed, minSize: 3 });
 		expect(strict.groups.map((g) => g.label)).toEqual(["Other"]);
 	});
@@ -98,9 +91,9 @@ describe("layered grouping", () => {
 	});
 
 	it("falls back to the top keyword when the topic model's name is gibberish", async () => {
-		const sameSite = [t(1, "Goa page one", "example.org/a"), t(2, "Goa page two", "example.org/b")];
+		const sameSite = [t(1, "Goa page one", "example.org/a"), t(2, "Goa page two", "example.org/b"), t(3, "Tax form", "irs.gov/a"), t(4, "Tax rules", "irs.gov/b")];
 		const { groups } = await groupTabs(sameSite, { embed, name: async () => "xzqvk" });
-		expect(groups[0].label).toBe("Goa");
+		expect(groups.find((g) => g.tabIds.includes(1)).label).toBe("Goa");
 	});
 
 	it("names tabs of one repository after it and sorts Other by domain", async () => {
