@@ -1,135 +1,15 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TidyTabs: sort a messy tab strip into named groups in one click</title>
-<meta name="description" content="A browser extension that groups your tabs by what you are working on. The model runs in your browser, on your machine, or through OpenRouter.">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
-<style>
-:root{--navy:#1b2230;--deep:#131925;--ink:#f1f2f5;--dim:#a2a9b8;--line:#2d3649;--coral:#ff7a59;--sun:#ffc247;--teal:#2bb59a}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
-a{color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;font-size:15px}
-nav b{display:flex;align-items:center;gap:10px;font-size:17px}
-nav img{width:30px;height:30px}
-nav a{text-decoration:none;margin-left:22px;color:var(--dim)}
-nav a:hover{color:var(--ink)}
-.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center;padding:48px 0 0}
-h1{font-size:clamp(2.5rem,6vw,4.6rem);line-height:1.02;letter-spacing:-.035em;margin:0 0 20px}
-h1 i{font-style:normal;display:block;height:.12em;margin-top:.14em;width:6.2em;max-width:100%;background:linear-gradient(90deg,var(--coral) 0 33%,var(--sun) 33% 66%,var(--teal) 66%);border-radius:99px}
-.lede{font-size:1.2rem;color:var(--dim);max-width:40ch;margin:0 0 30px}
-.btn{display:inline-block;background:var(--sun);color:#241a05;padding:13px 24px;border-radius:10px;text-decoration:none;font-weight:700}
-.btn:hover{filter:brightness(1.07)}
-.btn.alt{background:none;color:var(--ink);border:1px solid var(--line);margin-left:8px;font-weight:600}
-.btn.alt:hover{border-color:var(--dim)}
-a:focus-visible,.btn:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
-.pop{justify-self:center;border:1px solid var(--line);border-radius:16px;overflow:hidden;width:min(100%,330px);box-shadow:0 30px 70px -30px #000}
-.pop img{display:block;width:100%;height:auto}
-section{padding:110px 0 0}
-h2{font-size:clamp(1.8rem,3.6vw,2.7rem);line-height:1.1;letter-spacing:-.03em;margin:0 0 14px;max-width:20ch}
-.sub{color:var(--dim);max-width:56ch;margin:0 0 40px}
-.demo{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--navy)}
-.demo video{display:block;width:100%;height:auto}
-.layers{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
-.layers div{padding:22px 22px 4px 0;border-top:4px solid var(--c)}
-.layers div:nth-child(1){--c:var(--coral)}.layers div:nth-child(2){--c:var(--sun)}.layers div:nth-child(3){--c:var(--teal)}.layers div:nth-child(4){--c:#8fa3ff}
-.layers b{display:block;margin-bottom:4px}
-.layers span{font-size:15.5px;color:var(--dim)}
-.layers div{margin-right:20px}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:15px 18px 15px 0;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--dim);font-weight:600}
-td:first-child{font-weight:600;white-space:nowrap}
-td:nth-child(3){color:var(--dim)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
-.two h2{margin-bottom:26px}.two h3{margin:0 0 6px;font-size:1.15rem}
-.two p{margin:0 0 22px;color:var(--dim)}
-.keys{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;align-items:center}
-kbd{background:var(--navy);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 8px;font:14px ui-monospace,Consolas,monospace;white-space:nowrap}
-code{background:var(--navy);padding:1px 6px;border-radius:5px;font:.86em ui-monospace,Consolas,monospace}
-.end{margin:110px 0 0;background:var(--navy);border:1px solid var(--line);border-radius:20px;padding:64px 32px;text-align:center}
-.end h2{margin-inline:auto}
-.end p{color:var(--dim);margin:0 auto 26px;max-width:46ch}
-footer{padding:32px 0 52px;color:var(--dim);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
-@media (max-width:860px){.hero{grid-template-columns:1fr}.layers{grid-template-columns:1fr 1fr;row-gap:12px}.two{grid-template-columns:1fr;gap:20px}.btn.alt{margin:12px 0 0}th:nth-child(3),td:nth-child(3){display:none}}
-</style>
-</head>
-<body>
-<div class="wrap">
-<nav><b><img src="logo.svg" alt="">TidyTabs</b><div><a href="#how">How it groups</a><a href="#private">Privacy</a><a href="#keys">Shortcuts</a><a href="https://github.com/SpreadSheets600/TidyTabs">GitHub</a></div></nav>
-
-<header class="hero">
-  <div>
-    <h1>Forty tabs in. A few groups out.<i></i></h1>
-    <p class="lede">TidyTabs sorts your tab strip into named tab groups by what you are working on, in one click.</p>
-    <a class="btn" href="https://chromewebstore.google.com/detail/tidytabs/cpmlaapifmhgklniidiijogjgnnhcbmn">Add to Chrome</a><a class="btn alt" href="https://github.com/SpreadSheets600/TidyTabs/releases">Releases</a>
-  </div>
-  <div class="pop"><img src="shot-1.png" alt="The TidyTabs popup showing five suggested groups with tab counts and an Apply button"></div>
-</header>
-
-<section>
-  <h2>See the groups before you apply them.</h2>
-  <p class="sub">The popup shows its suggestions first, so you can apply them or try again. It can also run on a schedule and from the right-click menu.</p>
-  <div class="demo"><video src="preview.mp4" autoplay loop muted playsinline controls aria-label="TidyTabs grouping a window of tabs"></video></div>
-</section>
-
-<section id="how">
-  <h2>Four steps, no single guess.</h2>
-  <p class="sub">The built-in grouper works in layers, then merges, so related tabs end up together even when they live on different sites.</p>
-  <div class="layers">
-    <div><b>Category</b><span>A broad kind of page: video, code, docs, mail, shopping. Known sites come from a built-in table.</span></div>
-    <div><b>Site</b><span>Tabs of one site stay together inside a category.</span></div>
-    <div><b>Topic</b><span>Titles are compared with bge-small. Tabs of one GitHub repository always stay together.</span></div>
-    <div><b>Merge</b><span>Clusters that cover the same subject become one group, even across sites.</span></div>
-  </div>
-  <p class="sub" style="margin-top:26px">Each group is named by Mozilla's smart-tab-topic model. If a name looks like gibberish, the group takes its site's name or top keyword instead. Tabs that fit nothing go under their site, or under <b>Other</b>.</p>
-</section>
-
-<section id="private">
-  <h2>Choose where the model runs.</h2>
-  <p class="sub">Pick a provider in Settings. You decide where your tab titles go.</p>
-  <table>
-    <tr><th>Provider</th><th>Setup</th><th>Your tabs go to</th></tr>
-    <tr><td>Built-in</td><td>None. Press Download in Settings once.</td><td>Nowhere. Two small models, about 90 MB, are fetched from Hugging Face once and then run in the browser.</td></tr>
-    <tr><td>Local server</td><td>Run Ollama or LM Studio, then pick a model.</td><td>Your own machine.</td></tr>
-    <tr><td>OpenRouter</td><td>Paste an API key.</td><td>OpenRouter and the model you choose.</td></tr>
-  </table>
-  <p class="sub" style="margin-top:22px">For Ollama, start the server with <code>OLLAMA_ORIGINS="chrome-extension://*" ollama serve</code>. A 3B+ instruct model such as <code>qwen2.5:3b</code> works well.</p>
-</section>
-
-<section>
-  <div class="two">
-    <div>
-      <h2>Yours to steer.</h2>
-      <h3>Leaves things alone when you ask</h3><p>Pinned tabs and existing groups can be left exactly where they are.</p>
-      <h3>Edit the prompt</h3><p>Write your own instructions and save variations of them.</p>
-      <h3>Read page details, if you want</h3><p>An optional setting uses each page's description, keywords and headings for tabs whose titles say little. It asks for access to open pages, and the details are read in your browser.</p>
-    </div>
-    <div id="keys">
-      <h2>Keyboard first.</h2>
-      <div class="keys">
-        <kbd>Ctrl+Shift+G</kbd><span>Open TidyTabs</span>
-        <kbd>Enter</kbd><span>Organize, or apply the preview</span>
-        <kbd>Esc</kbd><span>Close the preview, then the popup</span>
-        <kbd>S</kbd><span>Open settings</span>
-        <kbd>C</kbd><span>Clear groups</span>
-        <kbd>A</kbd><span>Toggle auto-organize</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="end">
-  <h2>Clear the strip.</h2>
-  <p>Open source. Install it from the Chrome Web Store, or build it from source.</p>
-  <a class="btn" href="https://chromewebstore.google.com/detail/tidytabs/cpmlaapifmhgklniidiijogjgnnhcbmn">Add to Chrome</a>
-</div>
-<footer><span>TidyTabs by SpreadSheets600</span><span><a href="https://github.com/SpreadSheets600/TidyTabs">Source on GitHub</a></span></footer>
-</div>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TidyTabs: sort a messy tab strip into named groups in one click</title>
+    <meta name="description" content="A browser extension that groups your tabs by what you are working on. The model runs in your browser, on your machine, or through OpenRouter." />
+    <meta name="theme-color" content="#131925" />
+    <link rel="icon" href="./logo.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
