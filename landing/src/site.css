@@ -1,0 +1,290 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    16px/1.55 "Geist Variable",
+    sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+header,
+footer,
+section {
+  width: min(1180px, 90%);
+  margin: auto;
+}
+header,
+footer,
+header strong,
+header a,
+.action {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+header,
+footer {
+  justify-content: space-between;
+  padding: 27px 0;
+}
+header strong {
+  letter-spacing: -0.05em;
+  font-size: 22px;
+  line-height: 1.1;
+}
+header a,
+footer {
+  font-size: 14px;
+  font-weight: 550;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font-weight: 570;
+  letter-spacing: -0.068em;
+  line-height: 1.02;
+}
+h1 {
+  font-size: clamp(52px, 6.8vw, 100px);
+}
+h2 {
+  font-size: clamp(36px, 4vw, 64px);
+}
+p {
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.5;
+  max-width: 48ch;
+  letter-spacing: -0.018em;
+}
+button,
+.action {
+  font:
+    600 15px "Geist Variable",
+    sans-serif;
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  transition: transform 0.18s;
+}
+button:hover,
+.action:hover {
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+.action {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 15px 22px;
+  width: fit-content;
+  border-radius: 32px;
+}
+section {
+  padding: 70px 0;
+}
+footer {
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  flex-wrap: wrap;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+  align-items: center;
+}
+.copy {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+}
+small {
+  font-size: 13px;
+}
+@media (max-width: 800px) {
+  .split {
+    grid-template-columns: 100%;
+    gap: 44px;
+  }
+  section {
+    padding: 42px 0;
+  }
+  header strong {
+    font-size: 18px;
+  }
+  header a {
+    flex-shrink: 0;
+  }
+  h1 {
+    font-size: clamp(42px, 11vw, 72px);
+  }
+  .copy {
+    gap: 20px;
+  }
+  footer {
+    gap: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+:root {
+  --ink: #201737;
+  --paper: #e0d6ff;
+}
+h1 {
+  font-weight: 750;
+  font-size: clamp(64px, 7.6vw, 118px);
+  line-height: 0.93;
+}
+main > section:first-child {
+  padding-block: 95px 125px;
+}
+article {
+  background: #fffefa;
+  border: 2px solid;
+  border-radius: 22px;
+  box-shadow: 10px 12px var(--ink);
+  overflow: hidden;
+  transform: rotate(2deg);
+}
+.strip,
+.tools,
+.tab,
+.keys div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.strip {
+  padding: 14px 22px;
+  border-bottom: 2px solid;
+  background: #f2eeff;
+}
+.strip small {
+  margin-left: auto;
+}
+i {
+  background: #fe775c;
+  width: 12px;
+  height: 12px;
+  border: 1px solid;
+  border-radius: 100%;
+}
+i + i {
+  background: #ffcf4b;
+}
+i:last-of-type {
+  background: #71deae;
+}
+.tools,
+.keys div {
+  justify-content: space-between;
+  padding: 20px 24px;
+}
+.tools strong {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+button {
+  padding: 10px 15px;
+  border: 1.5px solid;
+  border-radius: 25px;
+  background: #c4ff71;
+  box-shadow: 2px 3px;
+}
+.tabs {
+  padding: 0 22px 24px;
+  display: grid;
+  gap: 7px;
+}
+.tab {
+  padding: 6px 10px;
+  background: #f4f2f8;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 520;
+}
+.tab b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: #ffc763;
+  border-radius: 7px;
+}
+.tab:nth-child(3n + 2) b {
+  background: #fca6d2;
+}
+.tab:nth-child(3n) b {
+  background: #85dcd7;
+}
+.group {
+  padding: 10px;
+  background: #ffdf96;
+  border-radius: 12px;
+}
+.group + .group {
+  background: #ffc0df;
+}
+.group:last-child {
+  background: #a4eae3;
+}
+.group .tab {
+  margin-top: 4px;
+  background: #ffffffdb;
+}
+aside {
+  background: var(--ink);
+  color: white;
+}
+.keys div {
+  border-bottom: 1px solid;
+  padding-inline: 0;
+}
+.keys h2 {
+  margin-bottom: 25px;
+}
+kbd {
+  white-space: nowrap;
+}
+@media (max-width: 800px) {
+  main > section:first-child {
+    padding-block: 40px 70px;
+  }
+  article {
+    transform: none;
+    width: 97%;
+  }
+  .tools {
+    padding: 16px;
+  }
+  .tools strong {
+    font-size: 17px;
+  }
+  .tabs {
+    padding: 0 12px 14px;
+  }
+  h1 {
+    font-size: 15vw;
+  }
+}
