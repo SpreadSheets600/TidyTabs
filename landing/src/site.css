@@ -288,3 +288,46 @@ kbd {
     font-size: 15vw;
   }
 }
+
+.capture {
+  padding-block: clamp(40px, 6vw, 90px);
+}
+.capture h2 {
+  margin-bottom: 32px;
+}
+.capture figure {
+  margin: 0;
+}
+.capture figure > div {
+  display: grid;
+  gap: 20px;
+  align-items: center;
+  justify-items: center;
+}
+.capture img,
+.capture video {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+  border: 1px solid #8885;
+  box-shadow: 0 16px 44px #0002;
+}
+.capture a {
+  cursor: zoom-in;
+}
+.capture figcaption {
+  margin-top: 24px;
+  font-size: 15px;
+}
+.capture figure > div {
+  grid-template-columns: 1fr 2.76fr;
+}
+@media (max-width: 650px) {
+  .capture figure > div {
+    grid-template-columns: 100%;
+  }
+  .capture a:first-child {
+    max-width: 220px;
+  }
+}

@@ -1,3 +1,5 @@
+import screenImage from "./screen.webp";
+import popup from "./popup.webp";
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import { Layers as Logo, ArrowUpRight } from "lucide-react";
@@ -80,6 +82,31 @@ function Site() {
                 : tabs.map(tab)}
             </div>
           </article>
+        </section>
+        <section className="capture">
+          <h2>From preview to preferences</h2>
+          <figure>
+            <div>
+              <a target="_blank" rel="noopener" href={popup}>
+                <img
+                  loading="lazy"
+                  src={popup}
+                  alt="TidyTabs popup showing five suggested groups"
+                />
+              </a>
+              <a target="_blank" rel="noopener" href={screenImage}>
+                <img
+                  loading="lazy"
+                  src={screenImage}
+                  alt="TidyTabs settings with provider choices and grouping preferences"
+                />
+              </a>
+            </div>
+            <figcaption>
+              Review suggested groups in the popup and choose a model in
+              Settings. Open an image for full size.
+            </figcaption>
+          </figure>
         </section>
         <aside>
           <section className="split">
