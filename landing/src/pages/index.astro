@@ -1,0 +1,241 @@
+---
+import { Image } from "astro:assets";
+import { Check, Cloud, Cpu, HardDrive } from "@lucide/astro";
+import Base from "../components/Base.astro";
+import GitHub from "../components/GitHub.astro";
+import popup from "../assets/popup.png";
+
+const repo = "https://github.com/SpreadSheets600/TidyTabs";
+const store = "https://chromewebstore.google.com/detail/tidytabs/cpmlaapifmhgklniidiijogjgnnhcbmn";
+const pile = [
+  ["k1", "Kyoto by train", "coral"],
+  ["t1", "Reference manager", "amber"],
+  ["n1", "Oak worktops", "teal"],
+  ["g1", "Barre chords", "plum"],
+  ["t2", "Survey results", "amber"],
+  ["j1", "Portfolio tips", "sky"],
+  ["k2", "Ryokan near Gion", "coral"],
+  ["t3", "Chapter 3 draft", "amber"],
+  ["n2", "Tile samples", "teal"],
+  ["j2", "Design roles", "sky"],
+  ["k3", "Rail pass prices", "coral"],
+  ["g2", "Capo chart", "plum"],
+  ["t4", "Citation styles", "amber"],
+  ["n3", "Sink plumbing", "teal"],
+  ["k4", "October weather", "coral"],
+  ["j3", "Interview questions", "sky"],
+  ["g3", "Slow blues in A", "plum"],
+  ["t5", "Library hours", "amber"],
+];
+const sample = [
+  ["a", "Ownership explained", "coral", "YouTube"],
+  ["b", "Lo-fi for focus", "coral", "YouTube"],
+  ["c", "tokio: open issues", "amber", "GitHub"],
+  ["d", "tokio: pull requests", "amber", "GitHub"],
+  ["e", "Borrow checker error", "sky", "Stack Overflow"],
+  ["f", "Rust study notes", "teal", "Google Docs"],
+  ["g", "Flat budget", "teal", "Google Docs"],
+];
+const firstLayer = [
+  ["Video", "coral", ["a", "b"]],
+  ["Code", "amber", ["c", "d", "e"]],
+  ["Docs", "teal", ["f", "g"]],
+] as const;
+---
+
+<Base
+  title="TidyTabs: messy tabs into named groups"
+  description="TidyTabs sorts your open tabs into named groups by what you’re working on. It can run entirely inside your browser."
+  icon="/logo.svg"
+  themeColor="#e4f1ef"
+>
+  <header class="nav" slot="header">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="/logo.svg" alt="" width="30" height="30" />TidyTabs</a>
+      <nav aria-label="Sections">
+        <a href="#how">How it groups</a>
+        <a href="#where">Privacy</a>
+        <a href="#features">Features</a>
+      </nav>
+      <a class="gh" href={repo} aria-label="GitHub"><GitHub /><span>GitHub</span></a>
+      <a class="btn" href={store}>Add to Chrome</a>
+    </div>
+  </header>
+
+  <Fragment slot="hero">
+    <div class="wrap">
+      <h1>Too many tabs?<br /><em>Tidy them in one click.</em></h1>
+      <p class="sub">
+        TidyTabs sorts your open tabs into named groups by what you’re working on. It can run entirely inside your
+        browser.
+      </p>
+      <div class="cta">
+        <a class="btn" href={store}>Add to Chrome</a>
+        <a class="btn alt" href={repo}><GitHub />View source</a>
+      </div>
+    </div>
+    <div class="window">
+      <div class="chrome">
+        <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p id="count" aria-live="polite">18 tabs, no groups</p>
+        <button class="btn" id="organize">Organize tabs</button>
+      </div>
+      <ul class="board" id="board">
+        {pile.map(([id, title, colour]) => <li class="tab" data-id={id} style={`--c:var(--${colour})`}><i></i><span>{title}</span></li>)}
+      </ul>
+    </div>
+    <p class="caption">A sample window. Press the button to group or ungroup it.</p>
+  </Fragment>
+
+  <div class="wrap">
+    <section class="sec" id="how">
+      <div class="head">
+        <h2>It groups by topic, even across different sites.</h2>
+        <p>
+          A video, a repository and a document can all belong to one project. TidyTabs works that out in four passes.
+        </p>
+      </div>
+      <div class="panel dots layers">
+        <ol>
+          <li><button data-stage="0" aria-pressed="true"><h3>Sort by kind</h3><span>Video, code, documents, shopping and more.</span></button></li>
+          <li><button data-stage="1" aria-pressed="false"><h3>Split by site</h3><span>Tabs from one site sit together.</span></button></li>
+          <li><button data-stage="2" aria-pressed="false"><h3>Find the topics</h3><span>Titles with close meanings form small clusters. One GitHub repository always stays whole.</span></button></li>
+          <li><button data-stage="3" aria-pressed="false"><h3>Join what matches</h3><span>Clusters about the same subject become one group, with a name.</span></button></li>
+        </ol>
+        <div class="board tidy" id="layers" aria-live="polite">
+          {
+            firstLayer.map(([name, colour, ids]) => (
+              <div class="grp" style={`--g:var(--${colour})`}>
+                <h3>{name}</h3>
+                <ul>
+                  {sample.filter(([id]) => (ids as readonly string[]).includes(id)).map(([id, title, dot, site]) => (
+                    <li class="tab" data-id={id} style={`--c:var(--${dot})`} title={site}><i></i><span>{title}</span></li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+      <p class="caption">Dot colours show the site. Seven sample tabs, grouped by the built-in model’s method.</p>
+    </section>
+
+    <section class="sec" id="where">
+      <div class="head">
+        <h2>You choose where your tabs are read.</h2>
+        <p>Switch at any time in Settings.</p>
+      </div>
+      <div class="panel dots where">
+        <div class="ui start"><i style="--c:var(--coral)"></i><i style="--c:var(--amber)"></i><i style="--c:var(--teal)"></i>&nbsp;Your open tabs</div>
+        <svg viewBox="0 0 900 70" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true">
+          <path vector-effect="non-scaling-stroke" d="M450 0V70M450 0C450 44 150 20 150 70M450 0C450 44 750 20 750 70" />
+        </svg>
+        <div class="place" style="--g:var(--teal)"><Cpu /><h3>In your browser</h3><p>Two small models, about 90 MB together, downloaded once.</p><strong>Tabs stay in the browser</strong></div>
+        <div class="place" style="--g:var(--amber)"><HardDrive /><h3>On your machine</h3><p>Use any model you already run in Ollama or LM Studio.</p><strong>Tabs stay on your computer</strong></div>
+        <div class="place" style="--g:var(--coral)"><Cloud /><h3>Through OpenRouter</h3><p>Add your own key and pick from the models they host.</p><strong>Tabs go to OpenRouter</strong></div>
+      </div>
+      <dl class="facts">
+        <div><dt>1 click</dt><dd>to sort a window, or all of them</dd></div>
+        <div><dt>90 MB</dt><dd>for the built-in models</dd></div>
+        <div><dt>15 kinds</dt><dd>of page recognised</dd></div>
+        <div><dt>0</dt><dd>accounts needed for the built-in option</dd></div>
+      </dl>
+    </section>
+
+    <section class="sec">
+      <div class="preview">
+        <div class="pop"><Image src={popup} alt="The TidyTabs popup: 28 tabs in this window, with five suggested groups waiting to be applied" width={636} quality={90} loading="eager" /></div>
+        <div>
+          <h2>Nothing moves until you say so.</h2>
+          <p class="lede">TidyTabs shows the groups it suggests first. Apply them, try again, or change the instructions.</p>
+          <ul class="ticks">
+            <li><Check /><div><b>Pinned tabs stay put</b><span>They’re never grouped if you ask for that.</span></div></li>
+            <li><Check /><div><b>Existing groups can stay too</b><span>Sort only the tabs that are still loose.</span></div></li>
+            <li><Check /><div><b>In a hurry?</b><span>Instant mode skips the preview.</span></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="features">
+      <div class="head"><h2>Keeps your window tidy after that, too.</h2></div>
+      <div class="bento">
+        <article class="cell w3">
+          <div class="stage art" style="--pos:88% 88%;--zoom:240%">
+            <ul class="ui sched">
+              <li>Auto-organize <i class="on"></i></li>
+              <li>Run every <b>5 minutes</b></li>
+              <li>Tabs to organize <b>This window</b></li>
+            </ul>
+          </div>
+          <div class="txt"><h3>Put it on a schedule</h3><p>Let TidyTabs sort new tabs every few minutes, or run it from the right-click menu when you want to.</p></div>
+        </article>
+        <article class="cell w3">
+          <div class="stage art" style="--pos:8% 70%;--zoom:240%">
+            <div class="ui meta"><h3>Untitled document</h3><p>Page details mention <mark>oak</mark>, <mark>worktops</mark> and <mark>kitchen plans</mark>, so it joins New kitchen.</p></div>
+          </div>
+          <div class="txt"><h3>Look past a vague title</h3><p>Turn on page details and it also reads each page’s description and headings. With the built-in model, they stay in your browser.</p></div>
+        </article>
+        <article class="cell">
+          <div class="stage">
+            <ul class="dupes" aria-hidden="true">
+              <li class="tab" style="--i:0;--c:var(--teal)"><i></i><span>Tile samples</span></li>
+              <li class="tab gone" style="--i:1;--c:var(--teal)"><i></i><span>Tile samples</span></li>
+              <li class="tab gone" style="--i:2;--c:var(--teal)"><i></i><span>Tile samples</span></li>
+            </ul>
+          </div>
+          <div class="txt"><h3>Close the duplicates</h3><p>Opened the same page three times? Keep one and close the rest.</p></div>
+        </article>
+        <article class="cell">
+          <div class="stage"><p class="ui prompt">Group my tabs by <b>client</b>. Put anything about invoices in <b>Admin</b>.</p></div>
+          <div class="txt"><h3>Write your own rules</h3><p>With a local or OpenRouter model, edit the prompt and save the versions you like.</p></div>
+        </article>
+        <article class="cell">
+          <div class="stage">
+            <ul class="combo">
+              <li>Open TidyTabs<span><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>G</kbd></span></li>
+              <li>Organize or apply<span><kbd>Enter</kbd></span></li>
+              <li>Clear groups<span><kbd>C</kbd></span></li>
+              <li>Auto-organize<span><kbd>A</kbd></span></li>
+            </ul>
+          </div>
+          <div class="txt"><h3>Leave the mouse alone</h3><p>Open it, press Enter to organize, then Enter again to apply.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="sec" id="install">
+      <div class="close">
+        <div>
+          <h2>Get your tab bar back.</h2>
+          <p>TidyTabs is free. Install it from the Chrome Web Store, or load it by hand in Chrome or Edge.</p>
+          <div class="cta"><a class="btn" href={store}>Add to Chrome</a></div>
+        </div>
+        <ol class="ui steps">
+          <li><div>Download the zip from <a href={`${repo}/releases/latest`}>the latest release</a> and unzip it.</div></li>
+          <li><div>Open <code>chrome://extensions</code> and turn on Developer mode.</div></li>
+          <li><div>Click Load unpacked and choose the unzipped folder.</div></li>
+        </ol>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot" slot="footer">
+    <div class="wrap">
+      <div>
+        <a class="brand" href="#top"><img src="/logo.svg" alt="" width="30" height="30" />TidyTabs</a>
+        <p>Named tab groups in one click, by <a href="https://spreadsheets600.xyz">SpreadSheets600</a>.</p>
+      </div>
+      <ul>
+        <li><a href={store}>Chrome Web Store</a></li>
+        <li><a href={repo}>Source code</a></li>
+        <li><a href={`${repo}/releases`}>Releases</a></li>
+        <li><a href={`${repo}/issues`}>Report a problem</a></li>
+      </ul>
+    </div>
+  </footer>
+</Base>
+
+<script>
+  import "../scripts/demo";
+</script>

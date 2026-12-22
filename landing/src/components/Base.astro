@@ -1,0 +1,54 @@
+---
+import { getImage } from "astro:assets";
+import hero from "../assets/hero.webp";
+import heroSmall from "../assets/hero-sm.webp";
+import "../styles/base.css";
+import "../styles/site.css";
+
+interface Props {
+  title: string;
+  description: string;
+  icon: string;
+  themeColor: string;
+}
+const { title, description, icon, themeColor } = Astro.props;
+const art = await getImage({ src: hero, width: 1600, format: "webp" });
+const og = new URL("/og.jpg", Astro.site);
+---
+
+<!doctype html>
+<html lang="en" style={`--art:url(${art.src})`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={themeColor} />
+    <link rel="canonical" href={Astro.site} />
+    <link rel="icon" href={icon} />
+    <link rel="preload" as="image" href={hero.src} media="(min-width: 721px)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot name="header" />
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="hero-art" aria-hidden="true">
+          <picture>
+            <source media="(max-width: 720px)" srcset={heroSmall.src} />
+            <img src={hero.src} width={hero.width} height={hero.height} alt="" />
+          </picture>
+        </div>
+        <slot name="hero" />
+      </section>
+      <slot />
+    </main>
+    <slot name="footer" />
+  </body>
+</html>
