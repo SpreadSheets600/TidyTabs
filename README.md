@@ -6,7 +6,7 @@
 
 <p align="center">
   Sort a messy tab strip into named tab groups in one click.<br />
-  Runs a model inside your browser, on your own machine, or through OpenRouter.
+  Runs a model inside your browser, on your own machine, or with your own API key.
 </p>
 
 <p align="center">
@@ -35,7 +35,7 @@ Pick a provider in **Settings → Provider**.
 | --- | --- | --- |
 | **Built-in** | None. Press **Download** in Settings once to fetch the model. | Nowhere. Two small models ([bge-small](https://huggingface.co/Xenova/bge-small-en-v1.5) for comparing tabs and Mozilla's [smart-tab-topic](https://huggingface.co/Mozilla/smart-tab-topic) for names, about 90 MB) are downloaded from Hugging Face once, then run in the browser. |
 | **Local server** | Run [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai), press **Load models**, pick one. | Your own machine. |
-| **OpenRouter** | Paste a key from [openrouter.ai/keys](https://openrouter.ai/keys). | OpenRouter and the model you choose. |
+| **API key** | Pick Claude, OpenAI, OpenRouter or **Other** (any OpenAI-compatible URL), paste your key, name a model, press **Save**. | The service you chose. |
 
 For Ollama, start the server with `OLLAMA_ORIGINS="chrome-extension://*" ollama serve` so the extension may connect. A 3B+ instruct model such as `qwen2.5:3b` works well.
 
@@ -102,7 +102,7 @@ The UI uses [Pico CSS](https://picocss.com) and [Lucide](https://lucide.dev) ico
 
 ## Roadmap
 
-- [x] Any OpenRouter model
+- [x] Claude, OpenAI, OpenRouter or any OpenAI-compatible API with your own key
 - [x] Local servers (Ollama, LM Studio) and in-browser grouping
 - [ ] Undo the last grouping
 - [ ] Export and import saved prompts
