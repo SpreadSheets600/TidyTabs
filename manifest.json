@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "TidyTabs",
-  "version": "1.6.0",
-  "description": "Sort your tabs into named tab groups with a model in your browser, on your machine, or through OpenRouter.",
+  "version": "1.7.0",
+  "description": "Sort your tabs into named tab groups with a model in your browser, on your machine, or with your own API key.",
   "permissions": [
     "tabs",
     "tabGroups",

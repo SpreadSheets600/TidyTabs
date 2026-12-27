@@ -1,6 +1,6 @@
 import { collectTabMetadata, getUniqueDomains, applyTabGroups, clearTabGroups, getCurrentWindowId, findDuplicateTabs } from "./lib/tabs.js";
 import { getSettings, saveSettings, addToHistory, isProviderConfigured } from "./lib/storage.js";
-import { buildPrompt, callOpenRouter } from "./lib/openrouter.js";
+import { buildPrompt, callApi } from "./lib/api.js";
 import { callLocal, compactTabData } from "./lib/local.js";
 import { normalizeGroups } from "./lib/groups.js";
 import { groupTabs } from "./lib/engine.js";
@@ -88,7 +88,7 @@ async function handleOrganizeTabs(options = {}) {
 			error:
 				settings.provider === "local"
 					? "Local model not configured. Set the server URL and model name in settings."
-					: "API key not configured. Please add your OpenRouter API key in settings.",
+					: "API not configured. Add your API key and model in settings.",
 			needsApiKey: true,
 		};
 	}
@@ -143,7 +143,7 @@ async function handleOrganizeTabs(options = {}) {
 				const prompt = buildPrompt(settings.promptTemplate, variables);
 				raw = isLocal
 					? await callLocal(settings.localBaseUrl, settings.localModel, prompt)
-					: await callOpenRouter(settings.apiKey, prompt, settings.selectedModel);
+					: await callApi({ baseUrl: settings.apiBaseUrl, apiKey: settings.apiKey, model: settings.selectedModel }, prompt);
 			}
 			response = normalizeGroups(raw, tabs);
 

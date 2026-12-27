@@ -64,8 +64,8 @@
 						<label class="provider-option">
 							<input type="radio" name="provider" value="openrouter" />
 							<i data-lucide="cloud"></i>
-							<strong>OpenRouter</strong>
-							<small>Hosted models with your API key.</small>
+							<strong>API key</strong>
+							<small>Claude, OpenAI, OpenRouter or any compatible API.</small>
 						</label>
 					</div>
 				</section>
@@ -108,18 +108,39 @@
 					<header class="card-header">
 						<span class="icon-tile"><i data-lucide="cloud"></i></span>
 						<div>
-							<h2>OpenRouter</h2>
-							<p>Your key is stored in this browser and only sent to OpenRouter.</p>
+							<h2>API key</h2>
+							<p>Your key is stored in this browser and only sent to the API URL below. Tab titles and addresses are sent to that service.</p>
 						</div>
 					</header>
+					<div class="row">
+						<span class="row-icon"><i data-lucide="cloud"></i></span>
+						<div class="row-text">
+							<p>Service</p>
+							<small>Choose Other for any OpenAI-compatible API</small>
+						</div>
+						<select id="apiServiceSelect" aria-label="Service">
+							<option value="openrouter">OpenRouter</option>
+							<option value="anthropic">Claude (Anthropic)</option>
+							<option value="openai">OpenAI (ChatGPT models)</option>
+							<option value="">Other</option>
+						</select>
+					</div>
+					<div class="row">
+						<span class="row-icon"><i data-lucide="server"></i></span>
+						<div class="row-text">
+							<p>API URL</p>
+							<small>The base URL, usually ending in <code>/v1</code></small>
+						</div>
+						<input type="text" id="apiUrlInput" aria-label="API URL" placeholder="https://api.example.com/v1" autocomplete="off" />
+					</div>
 					<div class="row">
 						<span class="row-icon"><i data-lucide="key-round"></i></span>
 						<div class="row-text">
 							<p>API key</p>
-							<small>Get one at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a></small>
+							<small>From your service's developer console. A ChatGPT or Claude subscription does not include one.</small>
 						</div>
 						<div role="group" class="input-with-button">
-							<input type="password" id="apiKeyInput" placeholder="sk-or-…" autocomplete="off" />
+							<input type="password" id="apiKeyInput" aria-label="API key" placeholder="sk-…" autocomplete="off" />
 							<button id="toggleApiKeyBtn" class="ghost" title="Show or hide key" aria-label="Show or hide key"><i data-lucide="eye"></i></button>
 						</div>
 					</div>
@@ -127,14 +148,14 @@
 						<span class="row-icon"><i data-lucide="box"></i></span>
 						<div class="row-text">
 							<p>Model</p>
-							<small>Any model ID from <a href="https://openrouter.ai/models" target="_blank" rel="noopener">OpenRouter</a></small>
+							<small>A model ID your service offers</small>
 						</div>
-						<input type="text" id="modelInput" placeholder="e.g. openai/gpt-oss-120b:free" autocomplete="off" />
+						<input type="text" id="modelInput" aria-label="Model" autocomplete="off" />
 					</div>
 					<div id="apiKeyStatus" class="notice status hidden" role="status"></div>
 					<footer class="card-footer">
-						<button id="testApiKeyBtn" class="ghost"><i data-lucide="flask-conical"></i> Test key</button>
-						<button id="saveApiKeyBtn" class="primary"><i data-lucide="save"></i> Save key</button>
+						<button id="testApiKeyBtn" class="ghost"><i data-lucide="flask-conical"></i> Test</button>
+						<button id="saveApiKeyBtn" class="primary"><i data-lucide="save"></i> Save</button>
 					</footer>
 				</section>
 
@@ -278,7 +299,7 @@
 						<span class="icon-tile"><i data-lucide="text-cursor-input"></i></span>
 						<div>
 							<h2>Prompt</h2>
-							<p>Instructions sent to Local server and OpenRouter models. The built-in model doesn't use it.</p>
+							<p>Instructions sent to Local server and API models. The built-in model doesn't use it.</p>
 						</div>
 					</header>
 					<textarea id="promptTemplate" rows="12" spellcheck="false"></textarea>

@@ -1,4 +1,5 @@
 import { getSettings, saveSettings, isProviderConfigured } from "./lib/storage.js";
+import { API_SERVICES, findService } from "./lib/api.js";
 import { getColorForGroup } from "./lib/colors.js";
 import { renderIcons } from "./lib/icons.js";
 
@@ -89,12 +90,13 @@ function updateControls() {
 const PROVIDERS = {
 	builtin: { icon: "shield-check", label: "Built-in" },
 	local: { icon: "hard-drive", label: "Local" },
-	openrouter: { icon: "cloud", label: "OpenRouter" },
+	openrouter: { icon: "cloud", label: "API" },
 };
 
 function updateProviderBadge() {
 	const { icon, label } = PROVIDERS[currentSettings.provider] || PROVIDERS.builtin;
-	elements.providerBadge.innerHTML = `<i data-lucide="${icon}"></i><span>${label}</span>`;
+	const service = currentSettings.provider === "openrouter" && API_SERVICES[findService(currentSettings.apiBaseUrl)];
+	elements.providerBadge.innerHTML = `<i data-lucide="${icon}"></i><span>${service ? service.label : label}</span>`;
 	renderIcons(elements.providerBadge);
 }
 

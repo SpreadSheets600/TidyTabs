@@ -1,5 +1,5 @@
-import { getSettings, saveSettings, saveApiKey, isProviderConfigured, DEFAULT_LOCAL_URL, getPresets, savePreset, deletePreset, getHistory, clearHistory, DEFAULT_PROMPT_TEMPLATE } from "./lib/storage.js";
-import { testApiKey, getDefaultModel } from "./lib/openrouter.js";
+import { getSettings, saveSettings, isProviderConfigured, DEFAULT_LOCAL_URL, getPresets, savePreset, deletePreset, getHistory, clearHistory, DEFAULT_PROMPT_TEMPLATE } from "./lib/storage.js";
+import { API_SERVICES, findService, normalizeApiUrl, requestApiAccess, testApi } from "./lib/api.js";
 import { callLocal, listLocalModels, normalizeBaseUrl } from "./lib/local.js";
 import { renderIcons } from "./lib/icons.js";
 import { MODEL, downloadModel, isModelDownloaded } from "./lib/embed.js";
@@ -27,6 +27,8 @@ const elements = {
 	loadModelsBtn: document.getElementById("loadModelsBtn"),
 	testLocalBtn: document.getElementById("testLocalBtn"),
 
+	apiServiceSelect: document.getElementById("apiServiceSelect"),
+	apiUrlInput: document.getElementById("apiUrlInput"),
 	apiKeyInput: document.getElementById("apiKeyInput"),
 	toggleApiKeyBtn: document.getElementById("toggleApiKeyBtn"),
 
@@ -67,16 +69,33 @@ const elements = {
 	clearHistoryBtn: document.getElementById("clearHistoryBtn"),
 };
 
+let savedApi;
+
+// A saved key is only ever offered back for the URL it was saved with.
+function fillApiForm(url) {
+	const service = findService(url);
+	const saved = url === savedApi.apiBaseUrl;
+	elements.apiServiceSelect.value = service || "";
+	elements.apiUrlInput.value = url;
+	elements.apiKeyInput.value = saved ? savedApi.apiKey : "";
+	elements.modelInput.value = saved ? savedApi.selectedModel : API_SERVICES[service]?.model || "";
+}
+
+function handleApiUrlChange() {
+	const url = normalizeApiUrl(elements.apiUrlInput.value);
+	elements.apiServiceSelect.value = findService(url) || "";
+	if (url !== savedApi.apiBaseUrl && elements.apiKeyInput.value === savedApi.apiKey) {
+		elements.apiKeyInput.value = "";
+	}
+}
+
 async function init() {
 	renderIcons();
 	document.getElementById("version").textContent = `Version ${browserAPI.runtime.getManifest().version}`;
 	const settings = await getSettings();
 
-	if (settings.apiKey) {
-		elements.apiKeyInput.value = settings.apiKey;
-	}
-
-	elements.modelInput.value = settings.selectedModel || getDefaultModel();
+	savedApi = settings;
+	fillApiForm(settings.apiBaseUrl);
 
 	for (const radio of elements.providerRadios) radio.checked = radio.value === settings.provider;
 	elements.localUrlInput.value = settings.localBaseUrl || DEFAULT_LOCAL_URL;
@@ -268,42 +287,47 @@ function showApiKeyStatus(message, type = "info") {
 	}
 }
 
-async function handleSaveApiKey() {
-	const key = elements.apiKeyInput.value.trim();
-
-	if (!key) {
-		showApiKeyStatus("Please enter an API key", "error");
-		return;
-	}
-
-	await saveApiKey(key);
-	showApiKeyStatus("API key saved successfully", "success");
-}
-
-async function handleModelChange() {
-	const model = elements.modelInput.value.trim();
-	if (model) {
-		await saveSettings({ selectedModel: model });
-	}
-}
-
-async function handleTestApiKey() {
-	const key = elements.apiKeyInput.value.trim();
+// Returns the form's values once the browser may reach that URL, or null after showing why not.
+async function readApiForm() {
+	const baseUrl = normalizeApiUrl(elements.apiUrlInput.value);
+	const apiKey = elements.apiKeyInput.value.trim();
 	const model = elements.modelInput.value.trim();
 
-	if (!key) {
-		showApiKeyStatus("Please enter an API key first", "error");
-		return;
+	if (!baseUrl) {
+		showApiKeyStatus("Enter an https:// API URL", "error");
+		return null;
+	}
+	if (!apiKey || !model) {
+		showApiKeyStatus("Enter an API key and a model", "error");
+		return null;
+	}
+	if (!(await requestApiAccess(baseUrl))) {
+		showApiKeyStatus("Permission to reach that URL was not granted", "error");
+		return null;
 	}
 
-	showApiKeyStatus(`Testing API key with ${model}...`, "info");
+	elements.apiUrlInput.value = baseUrl;
+	return { baseUrl, apiKey, model };
+}
 
-	const isValid = await testApiKey(key, model);
+async function handleSaveApi() {
+	const api = await readApiForm();
+	if (!api) return;
 
-	if (isValid) {
+	savedApi = await saveSettings({ apiBaseUrl: api.baseUrl, apiKey: api.apiKey, selectedModel: api.model });
+	showApiKeyStatus("Saved", "success");
+}
+
+async function handleTestApi() {
+	const api = await readApiForm();
+	if (!api) return;
+
+	showApiKeyStatus(`Testing ${api.model}...`, "info");
+	try {
+		await testApi(api);
 		showApiKeyStatus("API key works", "success");
-	} else {
-		showApiKeyStatus("Key was rejected or the model is unavailable. Check both and try again.", "error");
+	} catch (error) {
+		showApiKeyStatus(error.message, "error");
 	}
 }
 
@@ -541,11 +565,12 @@ function attachEventListeners() {
 	elements.saveLocalBtn.addEventListener("click", handleSaveLocal);
 	elements.loadModelsBtn.addEventListener("click", handleLoadModels);
 	elements.testLocalBtn.addEventListener("click", handleTestLocal);
-	elements.saveApiKeyBtn.addEventListener("click", handleSaveApiKey);
-	elements.testApiKeyBtn.addEventListener("click", handleTestApiKey);
+	elements.saveApiKeyBtn.addEventListener("click", handleSaveApi);
+	elements.testApiKeyBtn.addEventListener("click", handleTestApi);
 	elements.toggleApiKeyBtn.addEventListener("click", toggleApiKeyVisibility);
 
-	elements.modelInput.addEventListener("change", handleModelChange);
+	elements.apiServiceSelect.addEventListener("change", () => fillApiForm(API_SERVICES[elements.apiServiceSelect.value]?.url || ""));
+	elements.apiUrlInput.addEventListener("change", handleApiUrlChange);
 
 	elements.defaultScope.addEventListener("change", handleSettingsChange);
 	elements.defaultMode.addEventListener("change", handleSettingsChange);
